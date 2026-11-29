@@ -1,0 +1,8 @@
+Django>=4.2,<5.3
+djangorestframework>=3.14,<3.17
+# Postgres (нужен, когда задан POSTGRES_DB)
+psycopg[binary]>=3.1
+celery>=5.4,<6
+redis>=5,<7
+requests>=2.32,<3
+python-dotenv>=1,<2

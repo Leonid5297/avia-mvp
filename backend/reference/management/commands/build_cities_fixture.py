@@ -1,0 +1,70 @@
+import json
+import urllib.request
+from pathlib import Path
+
+from django.core.management.base import BaseCommand
+
+from reference.models import normalize_name
+
+SOURCE_URL = "https://api.travelpayouts.com/data/ru/cities.json"
+FIXTURE_PATH = Path(__file__).resolve().parents[2] / "fixtures" / "cities.json"
+
+# В справочник попадают только российские города.
+# У Travelpayouts Крым идёт под нестандартным кодом страны KX.
+RUSSIAN_COUNTRY_CODES = {"RU", "KX"}
+
+# Города из фронтенда (flights.js) — показываются в подсказках первыми.
+POPULAR = {
+    "Москва", "Санкт-Петербург", "Казань", "Екатеринбург", "Новосибирск", "Сочи",
+    "Калининград", "Красноярск", "Иркутск", "Владивосток", "Мурманск", "Уфа",
+    "Самара", "Нижний Новгород", "Пермь", "Челябинск", "Ростов-на-Дону", "Краснодар",
+    "Тюмень", "Омск", "Архангельск", "Якутск", "Хабаровск", "Улан-Удэ",
+    "Петропавловск-Камчатский", "Махачкала", "Волгоград", "Воронеж", "Саратов",
+    "Барнаул", "Кемерово", "Симферополь", "Псков", "Сыктывкар",
+}
+
+
+class Command(BaseCommand):
+    help = "Скачивает справочник городов Travelpayouts и собирает reference/fixtures/cities.json"
+
+    def handle(self, *args, **options):
+        with urllib.request.urlopen(SOURCE_URL, timeout=60) as resp:
+            cities = json.load(resp)
+
+        rows, seen = [], set()
+        for c in cities:
+            code, name, coords = c.get("code"), c.get("name"), c.get("coordinates") or {}
+            if not (code and name and c.get("has_flightable_airport")):
+                continue
+            if code in seen or coords.get("lat") is None or coords.get("lon") is None:
+                continue
+            seen.add(code)
+
+            country = c.get("country_code") or ""
+            if country not in RUSSIAN_COUNTRY_CODES:
+                continue
+            weight = 2 if name in POPULAR else 1
+            rows.append({
+                "model": "reference.city",
+                "fields": {
+                    "name": name,
+                    "name_en": (c.get("name_translations") or {}).get("en", ""),
+                    "name_search": normalize_name(name),
+                    "iata": code,
+                    "country_code": country,
+                    "lat": coords["lat"],
+                    "lon": coords["lon"],
+                    "weight": weight,
+                },
+            })
+
+        rows.sort(key=lambda r: r["fields"]["iata"])
+        for pk, row in enumerate(rows, start=1):
+            row["pk"] = pk  # стабильные id 1..N независимо от состояния базы
+        FIXTURE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        FIXTURE_PATH.write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+
+        missing = POPULAR - {r["fields"]["name"] for r in rows if r["fields"]["weight"] == 2}
+        self.stdout.write(self.style.SUCCESS(f"Записано городов: {len(rows)} -> {FIXTURE_PATH}"))
+        if missing:
+            self.stdout.write(self.style.WARNING(f"Не найдены популярные города: {sorted(missing)}"))

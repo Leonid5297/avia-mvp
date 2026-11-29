@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Авиамаршруты — самый дешёвый порядок перелётов по России</title>
+<meta name="description" content="Учебный прототип: подбор оптимального порядка городов по цене перелётов внутри России.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<style>
+/* ============ ui.css (общая оболочка) ============ */
+/* Авиамаршруты — общая оболочка (референс: тёплый монохром, серифные заголовки) */
+:root{
+  --bg:#f7f6f3; --card:#fff; --card-2:#efeeea; --ink:#1b1a18; --ink-2:#4a4844; --muted:#6b6862;
+  --line:#e3e1db; --line-2:#edebe5; --btn:#1b1a18; --btn-h:#333029;
+  --green:#3d6b49; --green-soft:#e7efe6; --warn:#8a4a2c; --warn-soft:#f4e7df;
+  --r:12px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration:none}
+a:hover{color:var(--ink-2)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select{font:inherit;color:inherit}
+img{max-width:100%}
+.mono{font-variant-numeric:tabular-nums;letter-spacing:.01em}
+
+h1,h2,h3,.serif{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;letter-spacing:-.005em}
+h1{font-size:clamp(34px,4.4vw,58px);line-height:1.06;margin:0 0 16px;text-wrap:balance}
+h1 em{font-style:italic;font-weight:500;color:var(--ink-2)}
+h2{font-size:clamp(26px,2.8vw,38px);line-height:1.12;margin:0 0 20px}
+.eyebrow{display:flex;align-items:center;gap:8px;font:600 12.5px/1 Manrope,sans-serif;color:var(--muted);margin:0 0 14px;letter-spacing:.01em}
+.eyebrow::before{content:"➞";font-size:12px;color:#a5a19a}
+.lede{font-size:16px;color:var(--ink-2);max-width:46em;margin:0 0 26px}
+
+/* шапка */
+.top{position:sticky;top:0;z-index:900;background:rgba(247,246,243,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{width:100%;max-width:1240px;margin:0 auto;padding:14px clamp(16px,3vw,24px);display:flex;align-items:center;gap:clamp(12px,2vw,22px)}
+.brand{display:flex;align-items:center;gap:10px;font:700 17px/1 Manrope,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.brand i{width:24px;height:24px;border-radius:7px;background:var(--btn);color:#fff;display:grid;place-items:center;font-style:normal;font-size:12px}
+.tnav{margin-left:auto;display:flex;align-items:center;gap:20px;font-size:14px;color:var(--ink-2);min-width:0}
+.tnav a{color:inherit;white-space:nowrap}
+.tnav a[aria-current]{color:var(--ink);font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--btn);color:#fff;border-radius:9px;padding:11px 18px;font-weight:700;font-size:14px;white-space:nowrap}
+.btn:hover{background:var(--btn-h);color:#fff}
+.btn.lg{padding:14px 24px;font-size:15px;border-radius:10px}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--card-2);color:var(--ink)}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.45;pointer-events:none}
+
+.page{width:100%;max-width:1240px;margin:0 auto;padding:44px clamp(16px,3vw,24px) 72px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.soft{background:var(--card-2);border:1px solid transparent;border-radius:16px}
+.pad{padding:20px}
+.lbl{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.field{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 12px;height:46px;min-width:0}
+.field:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px rgba(27,26,24,.07)}
+.field input{border:0;outline:0;background:none;width:100%;min-width:0;height:100%;font-weight:600}
+.field input::placeholder{color:#9b9790;font-weight:400}
+.pill{display:inline-flex;align-items:center;gap:7px;background:var(--card-2);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700}
+.pill.g{background:var(--green-soft);color:var(--green)}
+.pill.w{background:var(--warn-soft);color:var(--warn)}
+.muted{color:var(--muted)}
+.sm{font-size:13px}
+.xs{font-size:12px}
+footer.foot{border-top:1px solid var(--line);margin-top:40px}
+.foot-in{width:100%;max-width:1240px;margin:0 auto;padding:24px clamp(16px,3vw,24px);display:flex;gap:20px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.foot-in a{color:inherit}
+/* мобильный веб: липкая нижняя панель действия (только узкие экраны) */
+.mbar{display:none}
+@media (max-width:700px){
+  .mbar{position:fixed;left:0;right:0;bottom:0;z-index:950;display:flex;align-items:center;gap:12px;
+    padding:10px 16px calc(12px + env(safe-area-inset-bottom));
+    background:rgba(247,246,243,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+  .mbar .info{min-width:0}
+  .mbar .info b{display:block;font-size:15px;font-weight:700;white-space:nowrap}
+  .mbar .info span{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mbar .btn{margin-left:auto;flex:0 0 auto}
+  body.has-mbar{padding-bottom:76px}
+}
+/* мобильный веб: сворачиваемые секции */
+.mfold > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px}
+.mfold > summary::-webkit-details-marker{display:none}
+.mfold > summary::after{content:"▾";margin-left:auto;color:var(--muted);font-size:11px;transition:transform .18s}
+.mfold[open] > summary::after{transform:rotate(180deg)}
+
+@media (min-width:1500px){
+  .page,.top-in,.foot-in{max-width:1360px}
+}
+/* ноутбуки: плотнее ритм */
+@media (max-width:1180px){
+  .page{padding-top:36px;padding-bottom:56px}
+  .lede{font-size:15.5px}
+}
+/* планшет: навигация компактнее, кнопка в шапке остаётся */
+@media (max-width:1024px){
+  .top-in{gap:12px}
+  .tnav{gap:14px;font-size:13.5px}
+  .btn{padding:10px 15px}
+  .btn.lg{padding:12px 20px}
+}
+@media (max-width:860px){
+  .tnav{margin-left:auto;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .tnav::-webkit-scrollbar{display:none}
+  h1{font-size:clamp(28px,7vw,40px)}
+  h2{font-size:clamp(23px,5.4vw,30px)}
+}
+@media (max-width:700px){
+  .page{padding-top:26px;padding-bottom:44px}
+  .pad{padding:16px}
+  .field{height:48px}
+  .btn,.btn.lg{width:auto}
+  .foot-in{gap:12px}
+}
+@media (max-width:480px){
+  .top-in{flex-wrap:wrap;row-gap:10px}
+  .tnav{width:100%;margin-left:0;order:2}
+  .btn.lg{width:100%}
+  h1{font-size:clamp(26px,8vw,34px);line-height:1.1}
+  .lede{font-size:14.5px}
+  .eyebrow{margin-bottom:10px}
+  .card,.soft{border-radius:14px}
+}
+
+/* ============ страница: Главная ============ */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,316px);gap:32px;align-items:stretch;overflow:hidden}
+.newpill{display:inline-flex;align-items:center;gap:9px;background:var(--card-2);border-radius:999px;padding:5px 12px 5px 6px;font-size:12.5px;color:var(--ink-2);margin-bottom:22px}
+.newpill b{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+
+.search{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 6px 30px rgba(27,26,24,.05)}
+.bar{display:flex;align-items:center;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
+.chipzone{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:6px 8px 6px 11px;font-size:13.5px;font-weight:600;min-width:0}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip small{color:var(--muted);font-weight:500;font-size:11.5px;white-space:nowrap}
+.chip.edge{background:var(--card-2);border-color:transparent}
+.chip button{color:#9b9790;width:18px;height:18px;flex:0 0 18px;border-radius:5px;display:grid;place-items:center;font-size:12px}
+.chip button:hover{background:var(--card-2);color:var(--ink)}
+.arr{color:#b4b0a8;font-size:13px}
+.addstop{flex:1 1 130px;min-width:110px;border:0;outline:0;background:none;font-weight:600;padding:7px 2px;font-size:13.5px}
+.addstop::placeholder{color:#9b9790;font-weight:400}
+.opts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.opts > label{flex:1 1 190px;min-width:0}
+.range{display:flex;align-items:center;gap:8px}
+.range .field{flex:1 1 0}
+.switch{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:13.5px;color:var(--ink-2);cursor:pointer;user-select:none}
+.switch i{width:38px;height:22px;flex:0 0 38px;border-radius:999px;background:var(--btn);position:relative;transition:background .18s}
+.switch i::after{content:"";position:absolute;top:3px;left:19px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .18s}
+.switch[aria-checked=false] i{background:#cfccc4}
+.switch[aria-checked=false] i::after{left:3px}
+.go-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+
+.hrail{position:relative;height:100%;min-height:560px;max-height:760px;overflow:hidden;min-width:0;
+  mask-image:linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent);
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent)}
+.track{display:flex;flex-direction:column;gap:14px;animation:up 44s linear infinite}
+.hrail:hover .track{animation-play-state:paused}
+@keyframes up{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+.ph{position:relative;flex:0 0 auto;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--card-2)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.phototag{position:absolute;left:12px;bottom:12px;background:rgba(27,26,24,.8);color:#fff;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.track{animation:none}.hrail{overflow-y:auto}}
+
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:22px}
+.three .soft{padding:20px}
+.three b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:34px;font-weight:600;line-height:1;margin-bottom:10px}
+.three p{margin:0;font-size:13.5px;color:var(--ink-2)}
+.sect{margin-top:72px}
+@media (max-width:1180px){
+  .hero{grid-template-columns:minmax(0,1fr) minmax(0,268px);gap:26px}
+  .hrail{min-height:520px}
+}
+@media (max-width:980px){
+  .hero{grid-template-columns:minmax(0,1fr) minmax(0,232px);gap:22px}
+  .hrail{min-height:480px;max-height:620px}
+  .three{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+}
+@media (max-width:760px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:22px}
+  .hrail{height:210px;min-height:0;max-height:none;order:-1;
+    mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+  .track{flex-direction:row;animation:side 40s linear infinite}
+  @keyframes side{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .ph{aspect-ratio:3/4;height:210px;width:auto}
+  .ph img{width:auto;height:100%}
+  .sect{margin-top:46px}
+  .newpill{font-size:12px}
+  .three .soft{padding:16px}
+  .three b{font-size:28px}
+}
+@media (max-width:700px){
+  .go-row{display:none}
+  .search{padding:12px;border-radius:14px}
+  .bar{padding:10px;border-radius:12px}
+  .chip{font-size:13px;padding:6px 7px 6px 10px}
+  .three{grid-template-columns:minmax(0,1fr)}
+  .three .soft{display:flex;align-items:baseline;gap:12px;padding:14px 16px}
+  .three b{margin:0;font-size:26px;flex:0 0 auto}
+  .three p{font-size:12.5px}
+}
+@media (max-width:520px){
+  .bar{padding:10px}
+  .opts > label{flex:1 1 100%}
+  .range{flex-wrap:nowrap}
+  .newpill{margin-bottom:14px}
+}
+
+/* ============ страница: Карта маршрута ============ */
+html,body{height:100%}
+body{display:flex;flex-direction:column;min-height:100%}
+.top{position:relative}
+.shell{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,436px) minmax(0,1fr)}
+.panel{overflow-y:auto;padding:18px 18px 44px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.mapwrap{position:relative;border-left:1px solid var(--line);min-width:0}
+#map{position:absolute;inset:0}
+#map .leaflet-tile-pane{filter:grayscale(.5) sepia(.1) saturate(.75) brightness(1.06)}
+.leaflet-container{background:#e6e4de;font:inherit}
+.leaflet-popup-content-wrapper{border-radius:10px;background:var(--card)}
+.leaflet-popup-content{margin:9px 13px;font:600 13px Manrope,sans-serif}
+.leaflet-popup-content em{display:block;font-style:normal;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
+
+.stops{display:flex;flex-direction:column;position:relative}
+.rail{position:absolute;left:11px;top:6px;bottom:6px;width:1px;background:var(--line)}
+.stop{display:grid;grid-template-columns:24px minmax(0,1fr) 92px 30px;gap:8px;align-items:center;padding:5px 0;position:relative}
+.stop .num{width:22px;height:22px;border-radius:50%;background:var(--card-2);color:var(--ink);font-weight:700;font-size:11.5px;display:grid;place-items:center;z-index:2;cursor:pointer}
+.stop.on .num{background:var(--ink);color:#fff}
+.days{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;height:46px;overflow:hidden;background:var(--card)}
+.days button{width:26px;height:100%;color:var(--muted);font-weight:700}
+.days button:hover{background:var(--card-2);color:var(--ink)}
+.days span{flex:1;text-align:center;font-weight:700;font-size:13px;white-space:nowrap}
+.days span em{font-style:normal;color:var(--muted);font-weight:400;font-size:11px}
+.del{width:30px;height:30px;border-radius:8px;color:#a5a19a;display:grid;place-items:center}
+.del:hover{background:var(--warn-soft);color:var(--warn)}
+.addcity{display:flex;align-items:center;gap:9px;margin-top:6px;padding:0 12px;height:46px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-weight:600;width:100%}
+.addcity:hover{border-color:var(--ink);color:var(--ink);background:var(--card-2)}
+.addcity i{width:20px;height:20px;border-radius:6px;background:var(--ink);color:#fff;font-style:normal;display:grid;place-items:center;font-size:12px}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.slider{appearance:none;width:100%;height:4px;border-radius:99px;background:linear-gradient(var(--ink),var(--ink)) no-repeat,var(--line);background-size:var(--fill,50%) 100%}
+.slider::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.16);cursor:grab}
+.switch{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--ink-2);cursor:pointer;user-select:none}
+.switch i{width:38px;height:22px;flex:0 0 38px;border-radius:999px;background:var(--ink);position:relative;transition:background .18s}
+.switch i::after{content:"";position:absolute;top:3px;left:19px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .18s}
+.switch[aria-checked=false] i{background:#cfccc4}
+.switch[aria-checked=false] i::after{left:3px}
+.prio{display:flex;flex-direction:column;gap:7px}
+.prio-i{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;cursor:grab}
+.prio-i.drag{opacity:.35}.prio-i.over{border-color:var(--ink)}
+.prio-i b{width:24px;height:24px;border-radius:7px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:11.5px}
+.prio-i span{font-weight:600;font-size:13.5px}
+.prio-i .grip{color:#c9c5bc;font-size:11px}
+.est{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;background:var(--card-2);border-radius:12px}
+.est .v{font-family:"Cormorant Garamond",Georgia,serif;font-size:26px;line-height:1}
+.legend{position:absolute;left:14px;top:14px;z-index:800;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:11px;padding:10px 12px;display:flex;flex-direction:column;gap:7px;font-size:12.5px;font-weight:600;box-shadow:0 2px 12px rgba(27,26,24,.08)}
+.legend div{display:flex;align-items:center;gap:9px}
+.legend s{width:22px;height:0;border-top:2.5px solid var(--ink-2);display:block}
+.legend s.o{border-top:2.5px dashed var(--green)}
+.mk{display:grid;place-items:center;width:26px;height:26px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--ink);color:#fff;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.28)}
+.mk b{transform:rotate(45deg);font:700 11px/1 Manrope,sans-serif}
+.mk.a{background:#6b6862}
+.mk.on{background:#fff;color:var(--ink);border-color:var(--ink);width:34px;height:34px;z-index:900}
+.mk.on b{font-size:13px}
+@media (max-width:1180px){
+  .shell{grid-template-columns:minmax(0,380px) minmax(0,1fr)}
+  .panel{padding:14px 14px 36px}
+}
+@media (max-width:980px){
+  .shell{grid-template-columns:minmax(0,1fr);height:auto}
+  .panel{order:2;max-height:none;overflow:visible;padding-bottom:96px}
+  .mapwrap{order:1;height:44vh;min-height:280px;border-left:0;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:600}
+  .legend{font-size:11.5px;padding:8px 10px}
+  #go{display:none}
+}
+@media (max-width:560px){
+  .stop{grid-template-columns:22px minmax(0,1fr) 30px;row-gap:6px}
+  .stop .days{grid-column:2/4;height:40px}
+  .row2{grid-template-columns:minmax(0,1fr)}
+  .mapwrap{height:38vh;min-height:240px}
+  .panel{padding:12px 12px 96px}
+  .prio-i{padding:12px 10px}
+  .prio-i .grip{display:none}
+}
+
+/* ============ страница: Варианты и цены ============ */
+.head{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+.head h1{font-size:clamp(30px,3.4vw,44px);margin:0}
+.head .side{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.summary{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 26px}
+.save{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--ink);color:#fff;border-radius:16px;padding:20px 22px;margin-bottom:18px}
+.save .t{font-family:"Cormorant Garamond",Georgia,serif;font-size:26px;line-height:1.1}
+.save .s{font-size:13px;opacity:.75;margin-top:3px}
+.save .big{margin-left:auto;font-family:"Cormorant Garamond",Georgia,serif;font-size:40px;line-height:1;white-space:nowrap}
+.save.zero{background:var(--card-2);color:var(--ink)}
+.save.zero .s{opacity:.6}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
+.blk{overflow:hidden;display:flex;flex-direction:column}
+.legs{flex:1 1 auto}
+.blk-h{padding:18px 20px;border-bottom:1px solid var(--line-2);display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.blk-h .t{font-family:"Cormorant Garamond",Georgia,serif;font-size:24px;line-height:1.15}
+.blk-h .m{font-size:13px;color:var(--muted);margin-top:2px}
+.blk-h .tag{margin-left:auto}
+.blk.best{border-color:var(--ink)}
+.legs{padding:8px 14px 18px;flex:1 1 auto}
+.city{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:9px}
+.city .n{width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:var(--card-2);color:var(--ink);font-size:11.5px;font-weight:700;display:grid;place-items:center}
+.city.edge .n{background:var(--ink);color:#fff}
+.city .nm{font-weight:700;font-size:14.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.city .d{font-size:12px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.leg{margin:2px 0 2px 19px;border-left:1px solid var(--line);padding:10px 0 10px 16px;position:relative}
+.leg::before{content:"";position:absolute;left:-4px;top:50%;width:7px;height:7px;border-radius:50%;background:var(--line);transform:translateY(-50%)}
+.leg-1{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.leg-1 .air{font-weight:700;font-size:13.5px}
+.leg-1 .no{font-size:11.5px;color:var(--muted)}
+.leg-1 .price{margin-left:auto;font-weight:700;font-size:15px;white-space:nowrap}
+.leg-2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:5px}
+.leg-3{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.buylink{font-size:12.5px;font-weight:700;border-bottom:1px solid var(--line);padding-bottom:1px}
+.buylink:hover{border-color:var(--ink)}
+.night{background:var(--card-2);border-radius:5px;padding:1px 6px;font-weight:600;color:var(--ink-2)}
+.total{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 20px;border-top:1px solid var(--line-2);background:var(--card-2)}
+.total .v{font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;line-height:1}
+.total .btn{margin-left:auto}
+.note{font-size:12.5px;color:var(--muted);margin-top:22px;max-width:60em}
+@media (max-width:1080px){
+  .grid{gap:14px}
+  .blk-h{padding:16px}
+  .legs{padding:6px 12px 14px}
+  .city .nm{font-size:14px}
+}
+@media (max-width:860px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .head .side{margin-left:0;width:100%}
+  .head .side .btn{flex:1 1 auto;justify-content:center}
+}
+@media (max-width:700px){
+  .save{padding:16px}
+  .save .big{font-size:30px;margin-left:0}
+  .total{position:sticky;bottom:0}
+  .total .btn{margin-left:0;width:100%}
+  .leg-1 .price{margin-left:0}
+  .head .side{display:none}
+  .summary{gap:6px}
+  .summary .pill{font-size:11.5px}
+  .blk-h .t{font-size:21px}
+  .blk{border-radius:14px}
+  .legs .leg{padding-top:8px;padding-bottom:8px}
+  .city .d{font-size:11.5px}
+}
+
+/* ============ страница: Оплата ============ */
+.pay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,368px);gap:22px;align-items:start}
+.h{margin-bottom:26px}
+.h h1{font-size:clamp(28px,3.2vw,42px);margin:0 0 8px}
+.sec{margin-bottom:18px}
+.sec-h{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.sec-h .n{width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;display:grid;place-items:center}
+.sec-h h2{font-size:22px;margin:0}
+.fares{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.fare{position:relative;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.fare:hover{border-color:#c9c5bc}
+.fare[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.fare .nm{font-weight:700;font-size:14.5px}
+.fare .pr{font-family:"Cormorant Garamond",Georgia,serif;font-size:32px;line-height:1}
+.fare .pr small{font-family:Manrope,sans-serif;font-size:12px;color:var(--muted);font-weight:500}
+.fare ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--ink-2)}
+.fare li::before{content:"✓";color:var(--green);font-weight:700;margin-right:7px}
+.fare .best{position:absolute;top:14px;right:14px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.form label{min-width:0;display:block}
+.form label.wide{grid-column:1/-1}
+.err .field{border-color:var(--warn)}
+.cardrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:12px}
+.methods{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.method{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:9px 14px;font-size:13px;font-weight:600}
+.method[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+
+aside.side{position:sticky;top:84px}
+.sum-l{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line-2);font-size:13px}
+.sum-l:last-of-type{border-bottom:0}
+.sum-l .r{margin-left:auto;font-weight:700;white-space:nowrap}
+.sum-l .w{min-width:0}
+.sum-l .w b{display:block;font-size:13.5px}
+.sum-l .w span{color:var(--muted);font-size:12px}
+.rows{margin:14px 0 4px;border-top:1px solid var(--line-2);padding-top:12px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.rows div{display:flex;gap:10px}
+.rows div span:last-child{margin-left:auto;font-weight:600;white-space:nowrap}
+.grand{display:flex;align-items:flex-end;gap:10px;margin:14px 0 16px;padding-top:14px;border-top:1px solid var(--line)}
+.grand .v{margin-left:auto;font-family:"Cormorant Garamond",Georgia,serif;font-size:34px;line-height:.95;white-space:nowrap}
+.safe{font-size:11.5px;color:var(--muted);margin-top:12px;text-align:center}
+
+.done{max-width:620px;margin:0 auto;text-align:center}
+.done .tick{width:62px;height:62px;border-radius:50%;background:var(--green-soft);color:var(--green);display:grid;place-items:center;font-size:28px;margin:0 auto 20px}
+.done h1{font-size:40px}
+.done .card{text-align:left;margin-top:22px}
+@media (max-width:1180px){.pay{grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:18px}}
+@media (max-width:900px){.pay{grid-template-columns:minmax(0,1fr)}aside.side{position:static}}
+@media (max-width:620px){
+  .fares{grid-template-columns:minmax(0,1fr)}
+  .fare{padding:14px;flex-direction:row;align-items:baseline;flex-wrap:wrap}
+  .fare .pr{font-size:22px;margin-left:auto}
+  .fare ul{flex-basis:100%}
+  .fare .best{position:static;order:-1}
+  .cardrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .cardrow label:first-child{grid-column:1/-1}
+  .form{grid-template-columns:minmax(0,1fr)}
+  .sec-h h2{font-size:20px}
+  aside.side .btn.block{display:none}
+  aside.side .safe{display:none}
+  .done h1{font-size:30px}
+}
+
+/* ============ страница: Мобильное приложение ============ */
+body{background:#eceae4}
+.stage{width:100%;max-width:1240px;margin:0 auto;padding:34px clamp(16px,3vw,24px) 60px}
+.stage-h{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.stage-h h1{font-size:clamp(26px,3vw,38px);margin:0}
+.stage-h .side{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.frames{display:flex;gap:26px;flex-wrap:wrap}
+.unit{display:flex;flex-direction:column;gap:10px;align-items:center}
+.unit .cap{font-size:12.5px;color:var(--muted);font-weight:600;text-align:center}
+.phone{width:352px;flex:0 0 352px;height:722px;border-radius:44px;background:#131210;padding:9px;box-shadow:0 20px 50px rgba(27,26,24,.22)}
+.screen{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.status{flex:0 0 auto;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:12.5px;font-weight:700;background:var(--bg);z-index:5}
+.status .dyn{position:absolute;left:50%;top:9px;transform:translateX(-50%);width:86px;height:24px;border-radius:999px;background:#131210}
+.nav{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:4px 16px 10px;background:var(--bg)}
+.nav .back{width:32px;height:32px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:14px}
+.nav .ttl{font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;line-height:1}
+.nav .step{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:600}
+.body{flex:1 1 auto;overflow-y:auto;padding:4px 16px 18px;display:flex;flex-direction:column;gap:12px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.dock{flex:0 0 auto;padding:10px 16px 16px;background:rgba(247,246,243,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+.dock .btn{width:100%;padding:14px;font-size:15px;border-radius:12px}
+.dock .hint{font-size:11.5px;color:var(--muted);text-align:center;margin:8px 0 0}
+.tabs{flex:0 0 auto;display:flex;background:var(--card);border-top:1px solid var(--line);padding:8px 6px 18px}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--muted)}
+.tabs button[aria-current]{color:var(--ink)}
+.tabs i{font-style:normal;font-size:17px;line-height:1}
+
+.m-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.m-h{font-family:"Cormorant Garamond",Georgia,serif;font-size:21px;line-height:1.15;margin:0 0 4px}
+.m-sub{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+.m-lbl{display:block;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.m-f{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:11px;height:48px;padding:0 12px;min-width:0}
+.m-f input{border:0;outline:0;background:none;width:100%;min-width:0;height:100%;font-weight:600;font-size:15px}
+.m-f input::placeholder{color:#9b9790;font-weight:400}
+.m-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cityrow{display:grid;grid-template-columns:26px minmax(0,1fr) 34px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line-2)}
+.cityrow:last-child{border-bottom:0}
+.cityrow .n{width:24px;height:24px;border-radius:50%;background:var(--card-2);font-size:11px;font-weight:700;display:grid;place-items:center}
+.cityrow.edge .n{background:var(--ink);color:#fff}
+.cityrow .nm{font-weight:700;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cityrow .nm span{display:block;font-weight:400;font-size:11.5px;color:var(--muted)}
+.cityrow .x{width:34px;height:34px;border-radius:9px;color:#a5a19a;display:grid;place-items:center}
+.cityrow .x:active{background:var(--warn-soft);color:var(--warn)}
+.cityrow.wdays{grid-template-columns:26px minmax(0,1fr) 104px}
+.stepper{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;height:38px;overflow:hidden;background:var(--card)}
+.stepper button{width:34px;height:100%;font-weight:700;color:var(--muted)}
+.stepper button:active{background:var(--card-2);color:var(--ink)}
+.stepper span{flex:1;text-align:center;font-weight:700;font-size:13px;white-space:nowrap}
+.addrow{display:flex;align-items:center;gap:9px;height:48px;padding:0 12px;border:1px dashed var(--line);border-radius:11px;color:var(--muted);font-weight:600;width:100%;font-size:14px}
+.addrow i{width:22px;height:22px;border-radius:7px;background:var(--ink);color:#fff;font-style:normal;display:grid;place-items:center;font-size:13px}
+.m-sw{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;width:100%;text-align:left}
+.m-sw i{width:42px;height:25px;flex:0 0 42px;border-radius:999px;background:var(--ink);position:relative;transition:background .18s}
+.m-sw i::after{content:"";position:absolute;top:3px;left:20px;width:19px;height:19px;border-radius:50%;background:#fff;transition:left .18s}
+.m-sw[aria-checked=false] i{background:#cfccc4}
+.m-sw[aria-checked=false] i::after{left:3px}
+.prio-m{display:flex;flex-direction:column;gap:7px}
+.prio-m div{display:grid;grid-template-columns:24px minmax(0,1fr) 62px;gap:9px;align-items:center;background:var(--card-2);border-radius:10px;padding:9px 10px;font-size:13.5px;font-weight:600}
+.prio-m b{width:24px;height:24px;border-radius:7px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:11px}
+.prio-m .mv{display:flex;gap:4px;justify-content:flex-end}
+.prio-m .mv button{width:28px;height:28px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:11px}
+
+.seg{display:flex;background:var(--card-2);border-radius:11px;padding:3px;gap:3px}
+.seg button{flex:1;padding:8px 6px;border-radius:9px;font-size:12px;font-weight:700;color:var(--muted);min-width:0;line-height:1.25}
+.seg button span{display:block;font-size:11px;font-weight:600;opacity:.85}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(27,26,24,.1)}
+.saveband{background:var(--ink);color:#fff;border-radius:14px;padding:14px}
+.saveband .t{font-size:12.5px;opacity:.75}
+.saveband .v{font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;line-height:1.05;margin-top:2px}
+.saveband.zero{background:var(--card-2);color:var(--ink)}
+.mleg{border-left:1px solid var(--line);margin-left:11px;padding:9px 0 9px 15px;position:relative}
+.mleg::before{content:"";position:absolute;left:-4px;top:50%;width:7px;height:7px;border-radius:50%;background:var(--line);transform:translateY(-50%)}
+.mleg .a{display:flex;align-items:baseline;gap:7px}
+.mleg .a b{font-size:13.5px}
+.mleg .a .p{margin-left:auto;font-weight:700;font-size:14.5px;white-space:nowrap}
+.mleg .b{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:4px}
+.mleg .buy{display:inline-block;margin-top:7px;font-size:12px;font-weight:700;border-bottom:1px solid var(--line)}
+.totrow{display:flex;align-items:flex-end;gap:10px;padding-top:12px;margin-top:6px;border-top:1px solid var(--line)}
+.totrow .v{margin-left:auto;font-family:"Cormorant Garamond",Georgia,serif;font-size:26px;line-height:1}
+.fare-m{display:flex;flex-direction:column;gap:8px}
+.fare-m button{position:relative;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+.fare-m button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.fare-m .nm{font-weight:700;font-size:14px}
+.fare-m .pr{font-weight:700;font-size:14px;white-space:nowrap;text-align:right}
+.fare-m .ft{grid-column:1/-1;font-size:11.5px;color:var(--muted)}
+.okmark{width:58px;height:58px;border-radius:50%;background:var(--green-soft);color:var(--green);display:grid;place-items:center;font-size:26px;margin:22px auto 14px}
+.qr{width:100%;aspect-ratio:1;border-radius:12px;background:
+  repeating-conic-gradient(var(--ink) 0 25%,#fff 0 50%) 0 0/22px 22px;
+  border:8px solid #fff;box-shadow:inset 0 0 0 1px var(--line)}
+@media (max-width:1180px){.stage{padding:26px 20px 48px}.frames{gap:20px}}
+@media (max-width:880px){
+  .stage-h .side{margin-left:0;width:100%}
+  .frames{gap:16px;justify-content:center}
+  .phone{transform-origin:top center}
+}
+@media (max-width:420px){
+  .phone{width:100%;flex:1 1 100%;height:auto;aspect-ratio:352/722;border-radius:36px}
+}
+
+/* ===== Архитектура — новая страница ===== */
+.archhead{padding-bottom:8px}
+.arch-flow{display:flex;flex-direction:column;align-items:center;gap:2px;margin:18px 0 8px}
+.arch-row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;width:100%}
+.arch-arrow{color:var(--muted);font-size:20px;line-height:1;padding:2px 0}
+.arch-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 18px;min-width:170px;max-width:230px;text-align:center}
+.arch-box.accent{border-color:var(--green);background:var(--green-soft)}
+.arch-box.arch-ext{border-style:dashed;background:var(--card-2)}
+.arch-box .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;margin-bottom:5px}
+.arch-box .v{font-weight:700;font-size:14.5px;font-family:"Cormorant Garamond",Georgia,serif}
+.arch-box .d{font-size:11.5px;color:var(--ink-2);margin-top:4px;line-height:1.4}
+
+.arch-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.arch-list{margin:0;padding-left:18px;font-size:13.5px;color:var(--ink-2);line-height:1.6}
+.arch-list li{margin-bottom:6px}
+.arch-list li:last-child{margin-bottom:0}
+.arch-list code,.lede code,.sm code{background:var(--card-2);border-radius:5px;padding:1px 6px;font-size:12px;font-family:ui-monospace,Menlo,monospace}
+
+.arch-schema{border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13px}
+.arch-schema-t{background:var(--card-2);padding:8px 12px;font-weight:700;font-size:12.5px}
+.arch-schema-row{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;border-top:1px solid var(--line-2)}
+
+@media (max-width:860px){ .arch-cards{grid-template-columns:1fr} }
+@media (max-width:700px){ .arch-box{min-width:0;flex:1 1 140px} }
+
+/* ===== пример графа ===== */
+.graphwrap{margin-top:20px}
+.graphsvg{width:100%;height:auto;max-height:380px}
+.ge{stroke:var(--line);stroke-width:2}
+.gw{stroke:var(--green);stroke-width:3.5;stroke-linecap:round}
+.gn{fill:var(--ink);stroke:var(--bg);stroke-width:3}
+.glabel{font:700 14px "Cormorant Garamond",Georgia,serif;fill:var(--ink);text-anchor:middle}
+.gsub{font:600 10.5px Manrope,sans-serif;fill:var(--muted);text-anchor:middle;letter-spacing:.04em;text-transform:uppercase}
+.gmode{font:700 13px Manrope,sans-serif;fill:var(--green);text-anchor:middle}
+
+.edgetable-wrap{margin-top:22px;overflow-x:auto}
+.edgetable{width:100%;border-collapse:collapse;font-size:13.5px;min-width:620px}
+.edgetable th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;padding:0 12px 8px;border-bottom:1px solid var(--line)}
+.edgetable td{padding:10px 12px;border-bottom:1px solid var(--line-2);white-space:nowrap}
+.edgetable tr.win td{background:var(--green-soft)}
+.edgetable td.pick{font-weight:700;position:relative}
+.edgetable td.pick::before{content:"✓";color:var(--green);margin-right:5px;font-weight:700}
+
+.ordergrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ordergrid .card.win-card{border-color:var(--green)}
+.ordersteps{display:flex;flex-direction:column;gap:8px;margin:14px 0 16px;font-size:13.5px}
+.ordersteps div{display:flex;justify-content:space-between;gap:10px;background:var(--card-2);border-radius:8px;padding:8px 11px}
+@media (max-width:760px){ .ordergrid{grid-template-columns:1fr} }
+
+/* ===== Анимация загрузки — граф узлов (декоративная, одинаковая для всех переходов) ===== */
+.loader-ov{
+  position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;
+  background:rgba(247,246,243,.96);backdrop-filter:blur(8px);
+  opacity:0;pointer-events:none;transition:opacity .25s ease;
+}
+.loader-ov.on{opacity:1;pointer-events:all}
+.loader-card{display:flex;flex-direction:column;align-items:center;gap:18px}
+.loader-graph{overflow:visible}
+.lg-line{fill:none;stroke:var(--green);stroke-width:1.6;stroke-linecap:round;
+  stroke-dasharray:70;stroke-dashoffset:70;}
+.loader-ov.on .lg-line{animation:lg-draw .45s ease forwards;}
+.loader-ov.on .lg-line.l1{animation-delay:0s}
+.loader-ov.on .lg-line.l2{animation-delay:.08s}
+.loader-ov.on .lg-line.l3{animation-delay:.16s}
+.loader-ov.on .lg-line.l4{animation-delay:.24s}
+.loader-ov.on .lg-line.l5{animation-delay:.32s}
+.loader-ov.on .lg-line.l6{animation-delay:.4s}
+.lg-hub{fill:var(--ink);transform-origin:100px 100px;transform-box:fill-box;opacity:0;}
+.loader-ov.on .lg-hub{animation:lg-pop .35s cubic-bezier(.2,1.4,.4,1) forwards, lg-hubpulse 1.1s ease-in-out .9s infinite;}
+.lg-node{fill:var(--card);stroke:var(--ink-2);stroke-width:1.4;transform-box:fill-box;transform-origin:center;opacity:0;}
+.loader-ov.on .lg-node{animation:lg-pop .35s cubic-bezier(.2,1.4,.4,1) forwards, lg-fill .3s ease forwards;}
+.loader-ov.on .lg-node.n1{animation-delay:.35s,.35s}
+.loader-ov.on .lg-node.n2{animation-delay:.43s,.43s}
+.loader-ov.on .lg-node.n3{animation-delay:.51s,.51s}
+.loader-ov.on .lg-node.n4{animation-delay:.59s,.59s}
+.loader-ov.on .lg-node.n5{animation-delay:.67s,.67s}
+.loader-ov.on .lg-node.n6{animation-delay:.75s,.75s}
+@keyframes lg-draw{to{stroke-dashoffset:0}}
+@keyframes lg-pop{0%{transform:scale(0);opacity:0}60%{transform:scale(1.3);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes lg-fill{to{fill:var(--green)}}
+@keyframes lg-hubpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+.loader-text{margin:0;font:600 13px/1 Manrope,sans-serif;letter-spacing:.02em;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){
+  .lg-line,.lg-hub,.lg-node{animation:none !important;stroke-dashoffset:0;opacity:1}
+  .lg-node{fill:var(--green)}
+}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="top-in">
+  <a class="brand" href="#" data-route="main"><i>✈</i>Авиамаршруты</a>
+  <nav class="tnav">
+    <a href="#" data-route="main">Главная</a>
+    <a href="#" data-route="home">Карта маршрута</a>
+    <a href="#" data-route="results">Варианты</a>
+    <a href="#" data-route="mobile">Мобильное</a>
+    <a href="#" data-route="architecture">Архитектура</a>
+    <span id="acc" style="display:contents"></span>
+    <a class="btn" href="#" data-route="main">Найти маршрут</a>
+  </nav>
+</div></header>
+
+<main class="page" id="app"></main>
+
+<div class="loader-ov" id="loaderOv" aria-hidden="true">
+  <div class="loader-card">
+    <svg class="loader-graph" viewBox="0 0 200 200" width="168" height="168">
+      <line class="lg-line l1" x1="100" y1="100" x2="100" y2="30"/>
+      <line class="lg-line l2" x1="100" y1="100" x2="160.6" y2="65"/>
+      <line class="lg-line l3" x1="100" y1="100" x2="160.6" y2="135"/>
+      <line class="lg-line l4" x1="100" y1="100" x2="100" y2="170"/>
+      <line class="lg-line l5" x1="100" y1="100" x2="39.4" y2="135"/>
+      <line class="lg-line l6" x1="100" y1="100" x2="39.4" y2="65"/>
+      <circle class="lg-node n1" cx="100" cy="30" r="6"/>
+      <circle class="lg-node n2" cx="160.6" cy="65" r="6"/>
+      <circle class="lg-node n3" cx="160.6" cy="135" r="6"/>
+      <circle class="lg-node n4" cx="100" cy="170" r="6"/>
+      <circle class="lg-node n5" cx="39.4" cy="135" r="6"/>
+      <circle class="lg-node n6" cx="39.4" cy="65" r="6"/>
+      <circle class="lg-hub" cx="100" cy="100" r="9"/>
+    </svg>
+    <p class="loader-text">Строим маршрут…</p>
+  </div>
+</div>
+
+<footer class="foot"><div class="foot-in">
+  <span>© 2026 Авиамаршруты — учебный прототип</span>
+  <a href="#" data-route="main">На главную</a>
+  <a href="#" data-route="architecture">Архитектура проекта</a>
+</div></footer>
+
+<datalist id="cities"></datalist>
+
+<template id="tpl-main">
+<section class="hero">
+  <div>
+    <div class="newpill"><b>Новое</b>Подбираем порядок городов, а не только рейсы</div>
+    <h1>Соберите поездку по России — мы найдём <em>самый дешёвый порядок</em> перелётов.</h1>
+    <p class="lede">Укажите города и даты поездки. Дни распределим по городам равномерно — на следующем шаге уточните дни, бюджет и ночные перелёты, а мы переберём все последовательности.</p>
+
+    <div class="search">
+      <div class="bar"><div class="chipzone" id="chipzone"></div></div>
+      <div class="opts">
+        <label><span class="lbl">Даты поездки</span>
+          <span class="range">
+            <span class="field"><input class="mono dt" id="d1" maxlength="10" placeholder="ДД.ММ.ГГГГ"></span>
+            <span class="arr">—</span>
+            <span class="field"><input class="mono dt" id="d2" maxlength="10" placeholder="ДД.ММ.ГГГГ"></span>
+          </span>
+        </label>
+      </div>
+      <p class="sm muted" id="daysnote" style="margin:12px 0 0"></p>
+      <div class="go-row">
+        <button class="btn lg" id="go">Далее: дни, бюджет, ночные рейсы</button>
+      </div>
+    </div>
+
+    <div class="three">
+      <div class="soft"><b>−2 200 ₽</b><p>средняя экономия только за счёт смены порядка городов</p></div>
+      <div class="soft"><b>10</b><p>авиакомпаний и прямых рейсов внутри России в одном сравнении</p></div>
+      <div class="soft"><b>6</b><p>городов в маршруте — перебираем все последовательности</p></div>
+    </div>
+  </div>
+
+  <aside class="hrail"><div class="track" id="track"></div></aside>
+</section>
+
+<section class="sect" id="how">
+  <p class="eyebrow">Как это работает</p>
+  <h2>Три шага от списка городов<br>до купленных билетов.</h2>
+  <div class="three">
+    <div class="soft"><b>1</b><p><strong>Список городов и даты.</strong> Порядок — любой, он не обязан быть удачным.</p></div>
+    <div class="soft"><b>2</b><p><strong>Дни, бюджет, ночные рейсы.</strong> На карте маршрута уточняете детали — дни уже разложены равномерно.</p></div>
+    <div class="soft"><b>3</b><p><strong>Два варианта и оплата.</strong> Ваш порядок рядом с оптимальным — и покупка всех билетов одним заказом.</p></div>
+  </div>
+</section>
+
+<div class="mbar" id="mbar">
+  <div class="info"><b id="mb-cities"></b><span id="mb-dates"></span></div>
+  <button class="btn" id="go-m">Далее</button>
+</div>
+</template>
+
+<template id="tpl-home">
+<div class="shell">
+  <div class="panel" id="panel"></div>
+  <div class="mapwrap">
+    <div id="map"></div>
+    <div class="legend"><div><s></s>Ваш порядок</div><div><s class="o"></s>Оптимальный порядок</div></div>
+  </div>
+</div>
+
+<div class="mbar">
+  <div class="info"><b id="mb-t"></b><span id="mb-s"></span></div>
+  <button class="btn" id="go-m">Варианты</button>
+</div>
+</template>
+
+<template id="tpl-mobile">
+<div class="stage-h">
+  <div><p class="eyebrow">iOS / Android</p>
+    <h1>Мобильное приложение</h1>
+    <p class="lede" style="margin:0">Тот же поток в четыре шага: города и даты → дни, бюджет, ночные рейсы → два варианта порядка → оплата. Экраны живые — можно нажимать.</p></div>
+  <div class="side">
+    <button class="btn ghost" id="reset">Сбросить</button>
+    <button class="btn" id="one">Один экран</button>
+  </div>
+</div>
+<div class="frames" id="frames"></div>
+</template>
+
+<template id="tpl-architecture">
+<section class="sect archhead">
+  <p class="eyebrow">Как это устроено</p>
+  <h1>Архитектура проекта</h1>
+  <p class="lede">Учебный прототип для кафедры — но спроектированный так, как выглядел бы реальный сервис: чёткое разделение бэкенда на сервисы, свои источники данных под самолёты и под наземный транспорт, и явная граница между тем, что можно кэшировать надолго, а что — только на время.</p>
+</section>
+
+<section class="sect">
+  <h2>Общая схема</h2>
+  <p class="sm muted" style="margin:-10px 0 22px">Один вход через nginx, дальше запрос уходит в нужный сервис — фронтенд ни разу не обращается ни к одному внешнему API напрямую.</p>
+
+  <div class="arch-flow">
+    <div class="arch-row">
+      <div class="arch-box"><div class="k">Клиент</div><div class="v">Статический фронтенд</div><div class="d">HTML · CSS · JS · Яндекс.Карты JS API</div></div>
+    </div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-row">
+      <div class="arch-box accent"><div class="k">Единая точка входа</div><div class="v">nginx</div><div class="d">раздаёт статику по «/», проксирует «/api/…» на бэкенд — с точки зрения браузера всё на одном origin, CORS не нужен</div></div>
+    </div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-row">
+      <div class="arch-box"><div class="k">Сервис</div><div class="v">Route / Algorithm</div><div class="d">DRF · Хелд-Карп поверх готовой таблицы цен</div></div>
+      <div class="arch-box"><div class="k">Сервис</div><div class="v">Pricing</div><div class="d">DRF · Postgres + Redis</div></div>
+      <div class="arch-box"><div class="k">Сервис</div><div class="v">Ground Transport advisor</div><div class="d">DRF · только Redis, TTL</div></div>
+      <div class="arch-box"><div class="k">Сервис</div><div class="v">Reference</div><div class="d">Flask · города + диплинки</div></div>
+    </div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-row">
+      <div class="arch-box"><div class="k">Хранилище</div><div class="v">Postgres</div><div class="d">долгоживущий календарь цен на авиабилеты</div></div>
+      <div class="arch-box"><div class="k">Хранилище + брокер</div><div class="v">Redis</div><div class="d">горячий кэш цен · очередь Celery · короткий TTL для наземного транспорта</div></div>
+      <div class="arch-box"><div class="k">Фон</div><div class="v">Celery worker + beat</div><div class="d">периодически освежает цены в Pricing Service</div></div>
+    </div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-row">
+      <div class="arch-box arch-ext"><div class="k">Внешний API</div><div class="v">Travelpayouts</div><div class="d">Data API, month-matrix — авиация</div></div>
+      <div class="arch-box arch-ext"><div class="k">Внешний API</div><div class="v">Яндекс.Расписания</div><div class="d">v3.0/search — поезда и автобусы</div></div>
+    </div>
+  </div>
+  <p class="xs muted" style="text-align:center;margin-top:10px">Карта на странице «Карта маршрута» в этом прототипе рисуется Leaflet + OpenStreetMap (быстро завести без ключей) — в проде планируется перейти на Яндекс.Карты JS API ради более точной геодаты по российским городам.</p>
+</section>
+
+<section class="sect">
+  <h2>Backend подробнее</h2>
+
+  <div class="arch-cards">
+    <div class="card pad">
+      <p class="eyebrow">Route / Algorithm Service</p>
+      <h3 class="serif" style="margin:0 0 8px;font-size:19px">Сам алгоритм маршрута</h3>
+      <p class="sm muted" style="margin:0 0 12px">Ничего не знает про Travelpayouts или Яндекс напрямую — только читает уже собранную таблицу цен у Pricing Service и Ground Transport advisor.</p>
+      <ul class="arch-list">
+        <li>DP Хелда-Карпа (bitmask) — точный порядок городов при фиксированных старте и финише, без обрезки длинных списков</li>
+        <li>Параллельно считает стоимость порядка, который ввёл пользователь — для честного сравнения «ваш / оптимальный»</li>
+        <li>REST-контракт наружу: <code>POST /api/calculate-route/</code></li>
+      </ul>
+    </div>
+
+    <div class="card pad">
+      <p class="eyebrow">Pricing Service</p>
+      <h3 class="serif" style="margin:0 0 8px;font-size:19px">Авиация — Travelpayouts</h3>
+      <p class="sm muted" style="margin:0 0 12px">Единственный сервис, которому разрешено ходить в Data API Travelpayouts. Метод <code>v2/prices/month-matrix</code> — один запрос на пару городов, календарь цен на весь месяц сразу.</p>
+      <div class="arch-schema">
+        <div class="arch-schema-t">price_cache <span class="muted">— Postgres</span></div>
+        <div class="arch-schema-row"><span>origin, destination</span><span class="muted">varchar, IATA-код</span></div>
+        <div class="arch-schema-row"><span>date</span><span class="muted">date</span></div>
+        <div class="arch-schema-row"><span>price</span><span class="muted">integer, ₽</span></div>
+        <div class="arch-schema-row"><span>found_at / expires_at</span><span class="muted">timestamp</span></div>
+        <div class="arch-schema-row"><span class="mono xs">индекс: (origin, destination, date)</span><span></span></div>
+      </div>
+      <p class="xs muted" style="margin:12px 0 0">Поверх — Redis как горячий кэш тех же ключей, чтобы не бить в Postgres на каждый lookup внутри DP.</p>
+    </div>
+
+    <div class="card pad">
+      <p class="eyebrow">Ground Transport advisor</p>
+      <h3 class="serif" style="margin:0 0 8px;font-size:19px">Поезда и автобусы — Яндекс.Расписания</h3>
+      <p class="sm muted" style="margin:0 0 12px"><code>v3.0/search/</code> без фильтра <code>transport_types</code> — один запрос на пару городов сразу возвращает и поезда, и автобусы, включая реальную цену в <code>tickets_info.places[]</code>.</p>
+      <ul class="arch-list">
+        <li>Только Redis, TTL 24–48 ч — условия использования API разрешают исключительно временное кэширование для работоспособности, не накопление своей базы</li>
+        <li>Даёт советы под уже посчитанным авиамаршрутом: «на этом участке дешевле/быстрее наземным транспортом» — не отдельный покупаемый маршрут, а пояснение</li>
+        <li>Формула сравнения: <span class="mono">цена + часы × стоимость часа</span> — так же, как в примере ниже</li>
+      </ul>
+    </div>
+
+    <div class="card pad">
+      <p class="eyebrow">Reference Service</p>
+      <h3 class="serif" style="margin:0 0 8px;font-size:19px">Flask, без шаблонов и БД</h3>
+      <p class="sm muted" style="margin:0 0 12px">Два эндпоинта поверх статического списка городов Travelpayouts — никаких внешних вызовов в реальном времени, никаких лимитов.</p>
+      <ul class="arch-list">
+        <li><span class="mono">GET /cities/search?q=…</span> — поиск города по подстроке для автодополнения</li>
+        <li><span class="mono">GET /deeplink</span> — готовая ссылка на покупку по схеме Aviasales</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card pad" style="margin-top:18px">
+    <p class="eyebrow">Брокер и фон</p>
+    <p class="sm" style="margin:0">Redis выступает сразу в двух ролях: горячий кэш цен для Pricing Service и брокер очереди для <b>Celery worker + beat</b>, который периодически (не на каждый запрос пользователя) обновляет календарь цен по нужным парам городов в фоне — расчёт маршрута всегда идёт по уже готовым локальным данным, без сетевой задержки в момент клика «Найти маршрут».</p>
+  </div>
+</section>
+
+<section class="sect" id="graph-example">
+  <p class="eyebrow">Пример</p>
+  <h2>Полный граф маршрута — три цены на каждое ребро</h2>
+  <p class="lede">4 города, 6 рёбер полного графа (C(4,2)), в каждом ребре — самолёт, поезд и автобус. Ниже — какой вариант выигрывает на каждом участке и почему «дешевле» не всегда означает «выгоднее».</p>
+
+  <div class="graphwrap">
+    <svg viewBox="0 0 640 360" class="graphsvg" role="img" aria-label="Граф маршрута между четырьмя городами">
+      <line x1="140" y1="90" x2="500" y2="90" class="ge"/>
+      <line x1="140" y1="280" x2="500" y2="280" class="ge"/>
+      <line x1="140" y1="90" x2="140" y2="280" class="ge"/>
+      <line x1="500" y1="90" x2="500" y2="280" class="ge"/>
+      <line x1="140" y1="90" x2="500" y2="280" class="ge"/>
+      <line x1="500" y1="90" x2="140" y2="280" class="ge"/>
+
+      <line x1="140" y1="90" x2="500" y2="90" class="gw"/>
+      <line x1="500" y1="90" x2="500" y2="280" class="gw"/>
+      <line x1="500" y1="280" x2="140" y2="280" class="gw"/>
+
+      <text x="320" y="78" class="gmode">🚆 1 200 ₽</text>
+      <text x="514" y="188" class="gmode" text-anchor="start">🚌 1 100 ₽</text>
+      <text x="320" y="302" class="gmode">✈ 5 200 ₽</text>
+
+      <circle cx="140" cy="90" r="8" class="gn"/>
+      <text x="140" y="60" class="glabel">Москва</text>
+      <text x="140" y="42" class="gsub">старт</text>
+
+      <circle cx="500" cy="90" r="8" class="gn"/>
+      <text x="500" y="60" class="glabel">Нижний Новгород</text>
+
+      <circle cx="500" cy="280" r="8" class="gn"/>
+      <text x="500" y="312" class="glabel">Казань</text>
+
+      <circle cx="140" cy="280" r="8" class="gn"/>
+      <text x="140" y="312" class="glabel">Санкт-Петербург</text>
+      <text x="140" y="330" class="gsub">финиш</text>
+    </svg>
+    <p class="xs muted" style="text-align:center;margin-top:4px">Серым — все 6 рёбер полного графа. Зелёным, с ценой победившего варианта — рёбра выбранного маршрута.</p>
+  </div>
+
+  <div class="edgetable-wrap">
+    <table class="edgetable">
+      <thead><tr>
+        <th>Ребро</th><th>✈ Самолёт</th><th>🚆 Поезд</th><th>🚌 Автобус</th><th>Берём</th>
+      </tr></thead>
+      <tbody>
+        <tr class="win"><td>Москва → Нижний Новгород</td><td>3 800 ₽ · 1ч10</td><td class="pick">1 200 ₽ · 3ч30</td><td>900 ₽ · 6ч</td><td>поезд</td></tr>
+        <tr><td>Москва → Казань</td><td class="pick">3 200 ₽ · 1ч25</td><td>2 100 ₽ · 11ч</td><td>1 400 ₽ · 14ч</td><td>самолёт</td></tr>
+        <tr><td>Москва → Санкт-Петербург</td><td class="pick">3 200 ₽ · 1ч20</td><td>3 100 ₽ · 4ч</td><td>2 850 ₽ · 9ч</td><td>самолёт</td></tr>
+        <tr class="win"><td>Нижний Новгород → Казань</td><td>4 500 ₽ · 1ч15</td><td>1 800 ₽ · 7ч</td><td class="pick">1 100 ₽ · 9ч</td><td>автобус</td></tr>
+        <tr><td>Нижний Новгород → Санкт-Петербург</td><td>4 800 ₽ · 1ч50</td><td>2 700 ₽ · 12ч</td><td class="pick">2 000 ₽ · 16ч</td><td>автобус</td></tr>
+        <tr class="win"><td>Казань → Санкт-Петербург</td><td class="pick">5 200 ₽ · 2ч10</td><td>3 900 ₽ · 20ч</td><td>3 200 ₽ · 26ч</td><td>самолёт</td></tr>
+      </tbody>
+    </table>
+    <p class="xs muted" style="margin-top:8px">«Берём» — вариант с лучшим счётом <span class="mono">цена + часы × 150 ₽</span> на этом ребре, не обязательно самый дешёвый по цене (так наземный транспорт не проигрывает самолёту только из-за долгой дороги, а долгие ночные автобусы не выигрывают только из-за низкой цены).</p>
+  </div>
+
+  <h3 class="serif" style="font-size:19px;margin:28px 0 12px">Два варианта порядка городов</h3>
+  <div class="ordergrid">
+    <div class="card pad win-card">
+      <div class="blk-h"><div><div class="t">Москва → Н.Новгород → Казань → СПб</div><div class="m">по счёту цена+время — победитель</div></div><span class="pill g tag">выгоднее</span></div>
+      <div class="ordersteps">
+        <div>🚆 Москва → Н.Новгород <b class="mono">1 200 ₽</b></div>
+        <div>🚌 Н.Новгород → Казань <b class="mono">1 100 ₽</b></div>
+        <div>✈ Казань → СПб <b class="mono">5 200 ₽</b></div>
+      </div>
+      <div class="total"><div><div class="xs muted">Итого</div><div class="v mono">7 500 ₽</div></div><div class="xs muted" style="text-align:right">≈14ч40 в пути<br>вместо 26ч+</div></div>
+    </div>
+    <div class="card pad">
+      <div class="blk-h"><div><div class="t">Москва → Казань → Н.Новгород → СПб</div><div class="m">та же логика выбора на ребро</div></div></div>
+      <div class="ordersteps">
+        <div>✈ Москва → Казань <b class="mono">3 200 ₽</b></div>
+        <div>🚌 Казань → Н.Новгород <b class="mono">1 100 ₽</b></div>
+        <div>🚌 Н.Новгород → СПб <b class="mono">2 000 ₽</b></div>
+      </div>
+      <div class="total"><div><div class="xs muted">Итого</div><div class="v mono">6 300 ₽</div></div><div class="xs muted" style="text-align:right">≈26ч25 в пути</div></div>
+    </div>
+  </div>
+  <p class="sm muted" style="margin-top:14px">Дешевле на бумаге — второй вариант (6 300 ₽), но по счёту «цена + время» первый выгоднее: разница в 1 200 ₽ с лихвой окупается экономией почти в 12 часов дороги. Если же оптимизировать чисто по минимальной цене за билет, игнорируя время вообще — на каждом ребре победит автобус, и весь маршрут превратится в один автобусный (Москва → Казань → Н.Новгород → СПб, 4 500 ₽, но 39 часов в пути) — тот самый случай «смешанный маршрут может оказаться полностью из одного вида транспорта», о котором и шла речь при проектировании этой логики.</p>
+</section>
+</template>
+
+<script src="flights.js"></script>
+<script src="api.js"></script>
+<script src="auth.js"></script>
+<script>
+/* ===================== Главная ===================== */
+function initMain(){
+  const S=loadState();
+  S.daysAuto=true;
+  const zone=document.getElementById('chipzone');
+  const PHOTOS=[["Санкт-Петербург","assets/spb.png"],["Москва","assets/moscow.png"],["Калининград","assets/kaliningrad.png"],["Сочи","assets/sochi.png"],["Казань","assets/kazan.png"]];
+  document.getElementById('track').innerHTML=[...PHOTOS,...PHOTOS]
+    .map(([c,src])=>`<div class="ph"><img src="${src}" alt="${c}"><div class="phototag">${c}</div></div>`).join('');
+
+  function note(){
+    const t=tripDays(S), n=S.stops.filter(s=>s.city).length;
+    const el=document.getElementById('daysnote');
+    if(!t||!n){ el.textContent=''; return; }
+    distributeDays(S);
+    const d=S.stops.filter(s=>s.city).map(s=>s.days);
+    const lo=Math.min(...d), hi=Math.max(...d);
+    const span=lo===hi? `по ${lo} дн.` : `по ${lo}–${hi} дн.`;
+    el.textContent=`${plural(t,'день','дня','дней')} на ${plural(n,'город','города','городов')} — распределим ${span} на город. Изменить можно на следующем шаге.`;
+  }
+  function draw(){
+    const html=[`<span class="chip edge"><span>${S.from}</span></span>`];
+    S.stops.forEach((s,i)=>html.push(`<span class="arr">→</span><span class="chip" data-i="${i}"><span>${s.city}</span><button aria-label="убрать">✕</button></span>`));
+    html.push(`<span class="arr">→</span><span class="chip edge"><span>${S.finish}</span></span>`,
+      `<span class="arr">→</span><input class="addstop" id="addstop" list="cities" placeholder="добавить город…">`);
+    zone.innerHTML=html.join('');
+    zone.querySelectorAll('.chip[data-i] button').forEach(b=>b.onclick=()=>{S.stops.splice(+b.closest('.chip').dataset.i,1);draw()});
+    const inp=document.getElementById('addstop');
+    inp.onchange=()=>{const v=inp.value.trim(); if(v){S.stops.push({city:v,days:2});draw();document.getElementById('addstop').focus();}};
+    note();
+    mbar();
+  }
+  document.getElementById('d1').value=S.d1;
+  document.getElementById('d2').value=S.d2;
+  document.querySelectorAll('.dt').forEach(i=>i.oninput=e=>{
+    e.target.value=maskDate(e.target.value);
+    S[e.target.id]=e.target.value; note();
+  });
+  document.getElementById('go').onclick=()=>{
+    S.d1=document.getElementById('d1').value; S.d2=document.getElementById('d2').value;
+    S.daysAuto=true; distributeDays(S);
+    saveState(S); navigateWithLoader('home');
+  };
+  document.getElementById('go-m').onclick=()=>document.getElementById('go').click();
+  document.body.classList.add('has-mbar');
+  function mbar(){
+    const n=S.stops.filter(s=>s.city).length+2;
+    document.getElementById('mb-cities').textContent=plural(n,'город','города','городов');
+    document.getElementById('mb-dates').textContent=`${S.from} → ${S.finish} · ${S.d1}—${S.d2}`;
+  }
+  draw();
+}
+
+/* ===================== Карта маршрута ===================== */
+function initHome(){
+  const S=loadState();
+  if(S.daysAuto!==false) distributeDays(S);
+  let sel=null;
+
+  function panelHTML(){
+    const pct=(S.budget-20000)/230000*100;
+    return `
+    <section class="card pad">
+      <p class="eyebrow">Маршрут по России</p>
+      <div class="serif" style="font-size:24px;margin-bottom:4px">${plural(S.stops.filter(s=>s.city).length+2,'город','города','городов')}, ${plural(S.stops.reduce((a,s)=>a+s.days,0),'день','дня','дней')} в поездке</div>
+      <p class="sm muted" style="margin:0 0 16px">Шаг 2 — уточните дни, бюджет и ночные перелёты. Нажмите номер города, чтобы найти его на карте.</p>
+      <label><span class="lbl">Откуда</span>
+        <span class="field"><input id="from" list="cities" value="${S.from}" placeholder="Город старта"></span></label>
+      <div style="margin-top:14px"><span class="lbl">Города маршрута и дни</span>
+        <div class="stops" id="stops"><div class="rail"></div>
+          ${S.stops.map((s,i)=>`<div class="stop${sel===s.city?' on':''}" data-i="${i}">
+            <div class="num" data-city="${s.city}">${i+1}</div>
+            <span class="field"><input class="c-city" list="cities" value="${s.city}" placeholder="Название города"></span>
+            <div class="days"><button data-d="-1" aria-label="меньше">−</button><span>${s.days} <em>дн.</em></span><button data-d="1" aria-label="больше">+</button></div>
+            <button class="del" aria-label="удалить">✕</button></div>`).join('')}
+        </div>
+        <button class="addcity" id="add"><i>+</i>добавить город</button>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px">
+          <span class="xs muted">${S.daysAuto===false?'дни заданы вручную':`дни распределены поровну на ${plural(tripDays(S)||0,'день','дня','дней')} поездки`}</span>
+          ${S.daysAuto===false?'<button class="buylink xs" id="redist" style="font-weight:700;border-bottom:1px solid var(--line)">распределить равномерно</button>':''}
+        </div>
+      </div>
+      <label style="display:block;margin-top:14px"><span class="lbl">Финиш</span>
+        <span class="field"><input id="finish" list="cities" value="${S.finish}" placeholder="Город финиша"></span></label>
+    </section>
+
+    <section class="card pad">
+      <span class="lbl">Даты поездки</span>
+      <div class="row2">
+        <span class="field"><input class="mono dt" data-k="d1" value="${S.d1}" maxlength="10" placeholder="ДД.ММ.ГГГГ"></span>
+        <span class="field"><input class="mono dt" data-k="d2" value="${S.d2}" maxlength="10" placeholder="ДД.ММ.ГГГГ"></span>
+      </div>
+      <div style="margin-top:16px"><span class="lbl">Бюджет на перелёты</span>
+        <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px"><span class="sm muted">до</span>
+          <span class="serif mono" id="bv" style="font-size:24px">${rub(S.budget)}</span></div>
+        <input type="range" class="slider" id="budget" min="20000" max="250000" step="1000" value="${S.budget}" style="--fill:${pct}%">
+      </div>
+      <div style="margin-top:16px" class="switch" id="night" role="checkbox" aria-checked="${S.night}" tabindex="0"><i></i>Готов на ночные перелёты</div>
+      <div style="margin-top:16px"><span class="lbl">Приоритеты — перетащите</span>
+        <div class="prio" id="prio">${S.prio.map((p,i)=>`<div class="prio-i" draggable="true" data-i="${i}"><b>${i+1}</b><span>${p}</span><span class="grip">⣿</span></div>`).join('')}</div>
+      </div>
+    </section>
+
+    <button class="btn lg block" id="go">Показать варианты и цены</button>`;
+  }
+
+  function render(){
+    document.getElementById('panel').innerHTML=panelHTML();
+    const $=id=>document.getElementById(id);
+    $('from').oninput=e=>{S.from=e.target.value;drawMap()};
+    $('finish').oninput=e=>{S.finish=e.target.value;drawMap()};
+    $('stops').oninput=e=>{ if(e.target.classList.contains('c-city')){
+      S.stops[+e.target.closest('.stop').dataset.i].city=e.target.value;
+      if(S.daysAuto!==false) distributeDays(S);
+      drawMap(); }};
+    $('stops').onclick=e=>{
+      const st=e.target.closest('.stop'); if(!st) return; const i=+st.dataset.i;
+      if(e.target.dataset.d){ S.stops[i].days=Math.max(1,S.stops[i].days+ +e.target.dataset.d); S.daysAuto=false; render(); }
+      else if(e.target.classList.contains('del')){ S.stops.splice(i,1); if(S.daysAuto!==false) distributeDays(S); render(); }
+      else if(e.target.dataset.city!==undefined){ select(e.target.dataset.city); }
+    };
+    $('add').onclick=()=>{ S.stops.push({city:'',days:2}); render();
+      const l=document.querySelectorAll('.c-city'); l[l.length-1].focus(); };
+    const rd=$('redist');
+    if(rd) rd.onclick=()=>{ S.daysAuto=true; distributeDays(S); render(); };
+    document.querySelectorAll('.dt').forEach(inp=>inp.oninput=e=>{
+      e.target.value=maskDate(e.target.value); S[e.target.dataset.k]=e.target.value;
+      if(S.daysAuto!==false && parseD(S.d1) && parseD(S.d2)){ distributeDays(S); render(); }});
+    $('budget').oninput=e=>{ S.budget=+e.target.value; $('bv').textContent=rub(S.budget);
+      e.target.style.setProperty('--fill',(S.budget-20000)/230000*100+'%'); };
+    const nb=$('night');
+    const toggle=()=>{S.night=!S.night;render();drawMap()};
+    nb.onclick=toggle; nb.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();toggle()}};
+    let src=null;
+    document.querySelectorAll('.prio-i').forEach(el=>{
+      el.ondragstart=()=>{src=+el.dataset.i;el.classList.add('drag')};
+      el.ondragend=()=>{el.classList.remove('drag');document.querySelectorAll('.prio-i').forEach(x=>x.classList.remove('over'))};
+      el.ondragover=e=>{e.preventDefault();el.classList.add('over')};
+      el.ondragleave=()=>el.classList.remove('over');
+      el.ondrop=e=>{e.preventDefault();const t=+el.dataset.i;const[m]=S.prio.splice(src,1);S.prio.splice(t,0,m);render();drawMap()};
+    });
+    $('go').onclick=()=>{ saveState(S); navigateWithLoader('results'); };
+    document.getElementById('mb-t').textContent=plural(S.stops.filter(s=>s.city).length+2,'город','города','городов');
+    document.getElementById('mb-s').textContent=`${plural(S.stops.reduce((a,s)=>a+s.days,0),'день','дня','дней')} · до ${rub(S.budget)}`;
+    drawMap();
+  }
+  function select(c){
+    sel = sel===c? null : c;
+    render();
+    const p=coordOf(c); if(p&&map) map.flyTo(p,5,{duration:.7});
+    const m=markers[sel]; if(m) m.openPopup();
+  }
+  const coordOf = c => CITIES[c] || CITIES[String(c||'').trim()] || null;
+
+  let map,layer,markers={};
+  try{
+    map=L.map('map',{zoomControl:false,minZoom:2}).setView([59,72],3);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:'© OpenStreetMap contributors'}).addTo(map);
+    L.control.zoom({position:'bottomright'}).addTo(map);
+    fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json').then(r=>r.json()).then(topo=>{
+      const fc=topojson.feature(topo,topo.objects.countries);
+      const ru=fc.features.find(f=>f.id==='643'||/Russia/i.test(f.properties&&f.properties.name||''));
+      if(ru) L.geoJSON(ru,{style:{color:'#4a4844',weight:1.4,opacity:.8,fillColor:'#4a4844',fillOpacity:.05},interactive:false}).addTo(map);
+    }).catch(()=>{});
+  }catch(err){
+    /* карта недоступна (нет сети до CDN Leaflet) — остальная часть страницы должна остаться рабочей */
+    console.warn('Карта маршрута недоступна:',err);
+  }
+
+  const pts = o => o.map(coordOf).filter(Boolean);
+  function drawMap(){
+    if(!map) return;
+    if(layer) layer.remove();
+    layer=L.layerGroup().addTo(map); markers={};
+    const {yours,opt}=optimal(S);
+    if(opt.order.join()!==yours.order.join())
+      L.polyline(pts(opt.order),{color:'#3d6b49',weight:3,opacity:.9,dashArray:'7 6'}).addTo(layer);
+    L.polyline(pts(yours.order),{color:'#4a4844',weight:3,opacity:.85}).addTo(layer);
+    yours.order.forEach((c,i)=>{
+      const p=coordOf(c); if(!p) return;
+      const on=sel===c, edge=i===0||i===yours.order.length-1;
+      const m=L.marker(p,{icon:L.divIcon({className:'',iconSize:[26,26],iconAnchor:[13,26],
+        html:`<div class="mk ${edge?'':'a'}${on?' on':''}"><b>${i+1}</b></div>`})}).addTo(layer);
+      const stop=S.stops.find(s=>s.city===c);
+      m.bindPopup(`${c}<em>${edge?(i===0?'старт маршрута':'финиш маршрута'):plural(stop?stop.days:0,'день','дня','дней')+' в городе'}</em>`,
+        {closeButton:false,offset:[0,-14]});
+      m.on('click',()=>select(c));
+      markers[c]=m;
+    });
+    const pp=pts(yours.order);
+    if(pp.length>1 && !sel) map.fitBounds(L.latLngBounds(pp).pad(.25),{animate:false});
+  }
+  render();
+  document.body.classList.add('has-mbar');
+  document.getElementById('go-m').onclick=()=>{ saveState(S); navigateWithLoader('results'); };
+  const saveOnLeave=()=>saveState(S);
+  addEventListener('beforeunload',saveOnLeave);
+}
+
+/* ===================== Варианты и цены ===================== */
+function initResults(){
+  const S=loadState();
+  const {yours,opt}=optimal(S);
+  const save=yours.price-opt.price;
+  const same=yours.order.join()===opt.order.join();
+
+  function blockHTML(r,kind,title,sub,other){
+    const dates=legDates(r,S);
+    const daysOf=c=>{const s=S.stops.find(x=>x.city===c);return s?s.days:0};
+    let rows='';
+    r.order.forEach((c,i)=>{
+      const edge=i===0||i===r.order.length-1;
+      rows+=`<div class="city${edge?' edge':''}"><div class="n">${i+1}</div><div class="nm">${c}</div>
+        <div class="d">${i===0?'старт':(edge?'финиш':plural(daysOf(c),'день','дня','дней'))}</div></div>`;
+      const l=r.legs[i];
+      if(l){
+        const diff=other&&other.legs[i]? l.price-other.legs[i].price : 0;
+        rows+=`<div class="leg">
+          <div class="leg-1"><span class="air">${l.air}</span><span class="no mono">${l.no}</span>
+            <span class="price mono">${rub(l.price)}</span></div>
+          <div class="leg-2"><span class="mono">${fmtD(dates[i])}</span>${l.dep?`<span class="mono">${legTime(l)}</span>`:''}
+            <span>${dur(l.mins)}</span>${l.night?'<span class="night">ночной</span>':''}
+            ${diff<0?`<span class="pill g">−${rub(-diff)}</span>`:''}${diff>0?`<span class="pill w">+${rub(diff)}</span>`:''}</div>
+          <div class="leg-3">${buyLink(l,kind,i)}
+            <span class="xs muted">${num(l.km)} км${l.mode&&l.mode!=='plane'?'':' · прямой'}${legHint(l)}</span></div>
+        </div>`;
+      }
+    });
+    return `<section class="card blk${kind==='opt'&&save>0?' best':''}">
+      <div class="blk-h"><div><div class="t">${title}</div><div class="m">${sub}</div></div>
+        <div class="blk-act">${kind==='opt'&&save>0?'<span class="pill g tag">дешевле</span>':''}${heartBtn(kind)}</div></div>
+      <div class="legs">${rows}</div>
+      <div class="total"><div><div class="xs muted">Все перелёты</div><div class="v mono">${rub(r.price)}</div></div>
+        <a class="btn" href="Оплата.html?r=${kind}">Оплатить маршрут</a></div>
+    </section>`;
+  }
+
+  document.getElementById('app').innerHTML=`
+    <div class="head">
+      <div><p class="eyebrow">Результаты подбора</p>
+        <h1>${S.from} → ${S.finish}, ${plural(S.stops.length,'город','города','городов')} по пути</h1></div>
+      <div class="side"><a class="btn ghost" href="Главная.html">Изменить параметры</a><a class="btn ghost" href="Авиамаршруты.html">Показать на карте</a></div>
+    </div>
+    <div class="summary">
+      <span class="pill mono">${S.d1} — ${S.d2}</span>
+      <span class="pill">Бюджет до <b class="mono">${rub(S.budget)}</b></span>
+      <span class="pill">${S.night?'Ночные перелёты — да':'Без ночных перелётов'}</span>
+      <span class="pill">Приоритет: ${S.prio[0].toLowerCase()}</span>
+    </div>
+    <div class="save ${save>0?'':'zero'}">
+      <div><div class="t">${save>0?'Оптимальный порядок дешевле':'Ваш порядок уже оптимален'}</div>
+        <div class="s">${save>0
+          ? `Тот же набор городов, другая последовательность${opt.mins!==yours.mins?' · '+(opt.mins<yours.mins?'−':'+')+dur(Math.abs(opt.mins-yours.mins))+' в воздухе':''}`
+          : 'Ни одна перестановка городов не даёт выигрыша в цене'}</div></div>
+      <div class="big mono">${save>0?'Экономия: −'+rub(save):rub(0)}</div>
+    </div>
+    ${opt.price>S.budget?`<div class="card pad" style="margin-bottom:18px">
+      <b>Дешёвый вариант дороже бюджета.</b> ${rub(opt.price)} против ${rub(S.budget)} — разница ${rub(opt.price-S.budget)}.
+      Уберите один город или сдвиньте даты.</div>`:''}
+    <div class="grid">
+      ${blockHTML(yours,'yours','Ваш порядок','как вы ввели города',null)}
+      ${blockHTML(opt,'opt',same?'Совпадает с вашим порядком':'Оптимальный порядок','минимальная цена при тех же городах',yours)}
+    </div>
+    <p class="note">Цены — прогноз по прямым рейсам на выбранные даты, ${plural(yours.legs.length,'перелёт','перелёта','перелётов')} в каждом варианте.
+    Даты в формате ДД.ММ.ГГГГ, время местное. Карта маршрута с границами России — на отдельной странице.</p>
+    <div class="mbar">
+      <div class="info"><b class="mono">${rub(opt.price)}</b><span>${save>0?'оптимальный порядок · −'+rub(save):'ваш порядок оптимален'}</span></div>
+      <a class="btn" href="Оплата.html?r=opt">Оплатить</a>
+    </div>`;
+  document.body.classList.add('has-mbar');
+  bindHearts(S,{yours,opt},save);
+}
+
+/* ===================== Оплата ===================== */
+function initPayment(params){
+  params = params || {};
+  const S=loadState();
+  const {yours,opt}=optimal(S);
+  const R = params.r==='yours' ? yours : opt;
+  const legIdx = (params.leg!==undefined && params.leg!==null && params.leg!=='') ? +params.leg : null;
+  const dates = legDates(R,S);
+  const chosen = legIdx===null ? R.legs.map((l,i)=>({l,i})) : [{l:R.legs[legIdx],i:legIdx}].filter(x=>x.l);
+
+  const FARES=[
+    {id:'base',nm:'Базовый',add:0,f:['Ручная клажь 10 кг','Место — при регистрации','Без возврата']},
+    {id:'std',nm:'Стандарт',add:1200,f:['Багаж 23 кг','Выбор места','Обмен за 1 500 ₽'],best:true},
+    {id:'flex',nm:'Гибкий',add:3400,f:['Багаж 2×23 кг','Выбор места и приоритет','Возврат без потерь']}
+  ];
+  const st={fare:'std',method:'card',pax:1,paid:false,order:null,
+    form:{fio:'',email:'',phone:'',card:'',exp:'',cvc:''}};
+
+  const base=()=>chosen.reduce((a,x)=>a+x.l.price,0);
+  const fare=()=>FARES.find(f=>f.id===st.fare);
+  const extra=()=>fare().add*chosen.length*st.pax;
+  const svc=()=>Math.round(chosen.length*st.pax*190);
+  const grand=()=>base()*st.pax+extra()+svc();
+
+  const digits=s=>s.replace(/\D/g,'');
+  const valid=()=>{
+    const f=st.form;
+    return f.fio.trim().split(' ').filter(Boolean).length>=2 && /.+@.+\..+/.test(f.email)
+      && digits(f.phone).length>=11 && digits(f.card).length===16 && /^\d{2}\.\d{2}$/.test(f.exp) && digits(f.cvc).length===3;
+  };
+
+  function summaryHTML(){
+    return `<aside class="side"><div class="card pad">
+      <div class="lbl">Ваш заказ</div>
+      ${chosen.map(({l,i})=>`<div class="sum-l"><div class="w"><b>${l.from} → ${l.to}</b>
+        <span class="mono">${fmtD(dates[i])} · ${l.dep?l.dep+'–'+l.arr+' · ':''}${l.air}</span></div>
+        <div class="r mono">${rub(l.price)}</div></div>`).join('')}
+      <div class="rows">
+        <div><span>Пассажиров</span><span class="mono">${st.pax}</span></div>
+        <div><span>Тариф «${fare().nm}»</span><span class="mono">${extra()?'+'+rub(extra()):'включено'}</span></div>
+        <div><span>Сервисный сбор</span><span class="mono">${rub(svc())}</span></div>
+      </div>
+      <div class="grand"><div><div class="xs muted">Итого к оплате</div><div class="sm muted">${plural(chosen.length*st.pax,'билет','билета','билетов')}</div></div>
+        <div class="v mono">${rub(grand())}</div></div>
+      <button class="btn block lg" id="pay" ${valid()?'':'disabled'}>Оплатить ${rub(grand())}</button>
+      <p class="safe">Данные карты передаются по защищённому каналу. Билеты придут на e-mail в течение 5 минут.</p>
+    </div></aside>`;
+  }
+
+  function render(){
+    if(st.paid){ renderDone(); return; }
+    document.getElementById('app').innerHTML=`
+    <div class="h">
+      <p class="eyebrow">Оплата</p>
+      <h1>${legIdx===null?'Маршрут целиком':'Перелёт '+chosen[0].l.from+' → '+chosen[0].l.to}</h1>
+      <p class="lede">${R===opt?'Оптимальный порядок':'Ваш порядок'} · ${R.order.join(' → ')} · ${plural(chosen.length,'перелёт','перелёта','перелётов')}</p>
+    </div>
+    <div class="pay">
+      <div>
+        <section class="sec">
+          <div class="sec-h"><div class="n">1</div><h2>Тариф</h2><span class="sm muted">цена за перелёт на пассажира</span></div>
+          <div class="fares">${FARES.map(f=>`<button class="fare" data-fare="${f.id}" aria-pressed="${st.fare===f.id}">
+            ${f.best?'<span class="pill tag best">Популярный</span>':''}
+            <div class="nm">${f.nm}</div>
+            <div class="pr mono">${f.add?'+'+num(f.add)+' ₽':'0 ₽'} <small>/ перелёт</small></div>
+            <ul>${f.f.map(x=>`<li>${x}</li>`).join('')}</ul></button>`).join('')}</div>
+        </section>
+
+        <section class="sec card pad">
+          <div class="sec-h"><div class="n">2</div><h2>Пассажир</h2></div>
+          <div class="form">
+            <label class="wide"><span class="lbl">Фамилия и имя (как в паспорте)</span>
+              <span class="field"><input id="fio" placeholder="ИВАНОВ ИВАН" value="${st.form.fio}"></span></label>
+            <label><span class="lbl">E-mail</span>
+              <span class="field"><input id="email" inputmode="email" placeholder="ivan@mail.ru" value="${st.form.email}"></span></label>
+            <label><span class="lbl">Телефон</span>
+              <span class="field"><input id="phone" class="mono" inputmode="tel" placeholder="+7 900 000-00-00" value="${st.form.phone}"></span></label>
+            <label><span class="lbl">Пассажиров</span>
+              <span class="field"><input id="pax" class="mono" inputmode="numeric" value="${st.pax}"></span></label>
+          </div>
+        </section>
+
+        <section class="sec card pad">
+          <div class="sec-h"><div class="n">3</div><h2>Способ оплаты</h2></div>
+          <div class="methods">
+            ${[['card','Банковская карта'],['sbp','СБП по QR'],['split','Частями, 4 платежа']].map(([id,nm])=>
+              `<button class="method" data-method="${id}" aria-pressed="${st.method===id}">${nm}</button>`).join('')}
+          </div>
+          ${st.method==='card'?`<div class="cardrow">
+            <label><span class="lbl">Номер карты</span><span class="field"><input id="card" class="mono" inputmode="numeric" placeholder="0000 0000 0000 0000" value="${st.form.card}"></span></label>
+            <label><span class="lbl">Срок</span><span class="field"><input id="exp" class="mono" inputmode="numeric" placeholder="ММ.ГГ" maxlength="5" value="${st.form.exp}"></span></label>
+            <label><span class="lbl">CVC</span><span class="field"><input id="cvc" class="mono" inputmode="numeric" placeholder="•••" maxlength="3" value="${st.form.cvc}"></span></label>
+          </div>`:st.method==='sbp'
+            ?`<p class="sm muted" style="margin:0">После нажатия «Оплатить» покажем QR-код — отсканируйте его в приложении банка. Для демо заполните поля пассажира.</p>`
+            :`<p class="sm muted" style="margin:0">${rub(Math.round(grand()/4))} сегодня и ещё 3 платежа каждые 2 недели. Без процентов.</p>`}
+        </section>
+        <p class="xs muted">Нажимая «Оплатить», вы соглашаетесь с условиями тарифа и правилами перевозки. Даты — ДД.ММ.ГГГГ, время местное.</p>
+      </div>
+      ${summaryHTML()}
+    </div>
+    <div class="mbar">
+      <div class="info"><b class="mono">${rub(grand())}</b><span>${plural(chosen.length*st.pax,'билет','билета','билетов')} · тариф «${fare().nm}»</span></div>
+      <button class="btn" id="pay-m" ${valid()?'':'disabled'}>Оплатить</button>
+    </div>`;
+    document.body.classList.add('has-mbar');
+    bind();
+  }
+
+  function bind(){
+    document.querySelectorAll('[data-fare]').forEach(b=>b.onclick=()=>{st.fare=b.dataset.fare;render()});
+    document.querySelectorAll('[data-method]').forEach(b=>b.onclick=()=>{st.method=b.dataset.method;render()});
+    const on=(id,fn)=>{const el=document.getElementById(id); if(el) el.oninput=e=>fn(e.target)};
+    on('fio',t=>{st.form.fio=t.value.toUpperCase();t.value=st.form.fio;refresh()});
+    on('email',t=>{st.form.email=t.value;refresh()});
+    on('phone',t=>{const d=digits(t.value).slice(0,11);
+      t.value=d.replace(/^(\d)(\d{0,3})(\d{0,3})(\d{0,2})(\d{0,2}).*/,(m,a,b,c,e,f)=>
+        '+'+a+(b?' '+b:'')+(c?' '+c:'')+(e?'-'+e:'')+(f?'-'+f:''));
+      st.form.phone=t.value;refresh()});
+    on('pax',t=>{const n=Math.min(9,Math.max(1,+digits(t.value)||1));t.value=n;st.pax=n;refreshAll()});
+    on('card',t=>{const d=digits(t.value).slice(0,16);t.value=d.replace(/(\d{4})(?=\d)/g,'$1 ');st.form.card=t.value;refresh()});
+    on('exp',t=>{const d=digits(t.value).slice(0,4);t.value=d.length>2?d.slice(0,2)+'.'+d.slice(2):d;st.form.exp=t.value;refresh()});
+    on('cvc',t=>{t.value=digits(t.value).slice(0,3);st.form.cvc=t.value;refresh()});
+    const p=document.getElementById('pay');
+    const pm=document.getElementById('pay-m');
+    const fire=()=>{ if(!valid())return;
+      st.paid=true; st.order='AV-'+String(Math.floor(Math.random()*9000)+1000)+'-'+String(new Date().getFullYear()).slice(2);
+      render(); scrollTo({top:0}); };
+    if(p) p.onclick=fire;
+    if(pm) pm.onclick=fire;
+  }
+  function refresh(){ const p=document.getElementById('pay'), m=document.getElementById('pay-m');
+    if(p) p.disabled=!valid(); if(m) m.disabled=!valid(); }
+  function refreshAll(){ const s=document.querySelector('.side'); if(s) s.outerHTML=summaryHTML(); bind(); }
+
+  function renderDone(){
+    document.body.classList.remove('has-mbar');
+    document.getElementById('app').innerHTML=`<div class="done">
+      <div class="tick">✓</div>
+      <h1>Билеты оплачены</h1>
+      <p class="lede" style="margin-inline:auto">Заказ <b class="mono">${st.order}</b> на ${rub(grand())}. Маршрутные квитанции отправлены на ${st.form.email}.</p>
+      <div class="card pad">
+        <div class="lbl">Перелёты в заказе</div>
+        ${chosen.map(({l,i})=>`<div class="sum-l"><div class="w"><b>${l.from} → ${l.to}</b>
+          <span class="mono">${fmtD(dates[i])} · ${l.dep?l.dep+'–'+l.arr+' · ':''}${l.air} ${l.no}</span></div>
+          <div class="r mono">${rub(l.price)}</div></div>`).join('')}
+        <div class="grand"><div><div class="xs muted">Тариф</div><div class="sm">«${fare().nm}», ${plural(st.pax,'пассажир','пассажира','пассажиров')}</div></div>
+          <div class="v mono">${rub(grand())}</div></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn" href="Результаты.html">К маршруту</a>
+          <a class="btn ghost" href="Авиамаршруты.html">Показать на карте</a>
+        </div>
+      </div>
+    </div>`;
+  }
+  render();
+}
+
+/* ===================== Мобильное приложение ===================== */
+function initMobile(){
+  const S=loadState();
+  if(S.daysAuto!==false) distributeDays(S);
+
+  const FARES=[
+    {id:'base',nm:'Базовый',add:0,f:'Ручная кладь 10 кг · без возврата'},
+    {id:'std',nm:'Стандарт',add:1200,f:'Багаж 23 кг · выбор места'},
+    {id:'flex',nm:'Гибкий',add:3400,f:'Багаж 2×23 кг · возврат без потерь'}
+  ];
+  const st={screen:'search',tab:'search',variant:'opt',fare:'std',method:'card',paid:false,order:null,
+    form:{fio:'',email:''},single:false};
+  const SCREENS=[
+    ['search','Шаг 1 — города и даты'],
+    ['params','Шаг 2 — дни, бюджет, рейсы'],
+    ['results','Шаг 3 — два варианта'],
+    ['pay','Шаг 4 — оплата']
+  ];
+  const digits=s=>String(s).replace(/\D/g,'');
+  const R=()=>{const {yours,opt}=optimal(S); return st.variant==='yours'?yours:opt;};
+  const grand=()=>{const r=R();return r.price+FARES.find(f=>f.id===st.fare).add*r.legs.length+r.legs.length*190;};
+  const valid=()=>st.form.fio.trim().split(' ').filter(Boolean).length>=2 && /.+@.+\..+/.test(st.form.email);
+
+  function scSearch(){
+    const t=tripDays(S), n=S.stops.filter(s=>s.city).length;
+    const d=S.stops.filter(s=>s.city).map(s=>s.days), lo=Math.min(...d), hi=Math.max(...d);
+    return {title:'Куда летим',step:'1 из 4',back:false,body:`
+      <div class="m-card">
+        <h2 class="m-h">Соберите поездку</h2>
+        <p class="m-sub">Порядок городов может быть любым — мы найдём выгодный.</p>
+        <label class="m-lbl">Откуда</label>
+        <div class="m-f"><input id="m-from" list="cities" value="${S.from}" placeholder="Город старта"></div>
+        <div style="margin-top:12px"><label class="m-lbl">Города по пути</label>
+          ${S.stops.map((s,i)=>`<div class="cityrow" data-i="${i}">
+            <div class="n">${i+1}</div>
+            <div class="nm">${s.city||'<span style="color:#9b9790">город не выбран</span>'}<span>${plural(s.days,'день','дня','дней')}</span></div>
+            <button class="x" data-del="${i}" aria-label="удалить">✕</button></div>`).join('')}
+          <button class="addrow" id="m-add" style="margin-top:8px"><i>+</i>добавить город</button>
+        </div>
+        <div style="margin-top:12px"><label class="m-lbl">Финиш</label>
+          <div class="m-f"><input id="m-finish" list="cities" value="${S.finish}" placeholder="Город финиша"></div></div>
+      </div>
+      <div class="m-card">
+        <label class="m-lbl">Даты поездки</label>
+        <div class="m-row">
+          <div class="m-f"><input class="mono m-dt" data-k="d1" value="${S.d1}" maxlength="10" placeholder="ДД.ММ.ГГГГ"></div>
+          <div class="m-f"><input class="mono m-dt" data-k="d2" value="${S.d2}" maxlength="10" placeholder="ДД.ММ.ГГГГ"></div>
+        </div>
+        <p class="m-sub" style="margin:10px 0 0">${t&&n?`${plural(t,'день','дня','дней')} на ${plural(n,'город','города','городов')} — распределим ${lo===hi?'по '+lo+' дн.':'по '+lo+'–'+hi+' дн.'} на город.`:'Укажите даты поездки.'}</p>
+      </div>`,
+      dock:`<button class="btn" data-go="params">Далее</button><p class="hint">Дни можно поправить на следующем шаге</p>`};
+  }
+  function scParams(){
+    const pct=(S.budget-20000)/230000*100;
+    return {title:'Параметры',step:'2 из 4',back:'search',body:`
+      <div class="m-card">
+        <h2 class="m-h">Дни по городам</h2>
+        <p class="m-sub">${S.daysAuto===false?'Заданы вручную':'Распределены поровну по датам'}</p>
+        ${S.stops.filter(s=>s.city).map((s,i)=>`<div class="cityrow wdays" data-city="${s.city}">
+          <div class="n">${i+1}</div><div class="nm">${s.city}</div>
+          <div class="stepper"><button data-d="-1" data-c="${s.city}">−</button><span>${s.days}</span><button data-d="1" data-c="${s.city}">+</button></div>
+        </div>`).join('')}
+        ${S.daysAuto===false?'<button class="addrow" id="m-redist" style="margin-top:8px;border-style:solid">распределить поровну</button>':''}
+      </div>
+      <div class="m-card">
+        <label class="m-lbl">Бюджет на перелёты</label>
+        <div style="display:flex;align-items:baseline;gap:7px;margin-bottom:10px">
+          <span class="m-sub" style="margin:0">до</span><b class="mono" style="font-family:'Cormorant Garamond',Georgia,serif;font-size:26px" id="m-bv">${rub(S.budget)}</b></div>
+        <input type="range" class="slider" id="m-budget" min="20000" max="250000" step="1000" value="${S.budget}" style="--fill:${pct}%">
+        <button class="m-sw" id="m-night" role="checkbox" aria-checked="${S.night}" style="margin-top:16px"><i></i>Готов на ночные перелёты</button>
+        <p class="m-sub" style="margin:8px 0 0">Ночные рейсы обычно дешевле на 10–15%.</p>
+      </div>
+      <div class="m-card">
+        <label class="m-lbl">Приоритеты</label>
+        <div class="prio-m">${S.prio.map((p,i)=>`<div><b>${i+1}</b><span>${p}</span>
+          <span class="mv"><button data-mv="-1" data-i="${i}" ${i===0?'disabled style="opacity:.3"':''}>↑</button><button data-mv="1" data-i="${i}" ${i===S.prio.length-1?'disabled style="opacity:.3"':''}>↓</button></span></div>`).join('')}</div>
+      </div>`,
+      dock:`<button class="btn" data-go="results">Найти маршруты</button><p class="hint">Сравним все последовательности городов</p>`};
+  }
+  function scResults(){
+    const {yours,opt}=optimal(S);
+    const save=yours.price-opt.price, r=R(), dates=legDates(r,S);
+    return {title:'Варианты',step:'3 из 4',back:'params',body:`
+      <div class="saveband ${save>0?'':'zero'}">
+        <div class="t">${save>0?'Оптимальный порядок дешевле':'Ваш порядок уже оптимален'}</div>
+        <div class="v mono">${save>0?'Экономия: −'+rub(save):rub(0)}</div>
+        ${save>0&&opt.mins!==yours.mins?`<div class="t" style="margin-top:6px">${opt.mins<yours.mins?'−':'+'}${dur(Math.abs(opt.mins-yours.mins))} в воздухе</div>`:''}
+      </div>
+      <div class="seg">
+        <button data-v="yours" aria-pressed="${st.variant==='yours'}">Ваш порядок<span class="mono">${num(yours.price)} ₽</span></button>
+        <button data-v="opt" aria-pressed="${st.variant==='opt'}">Оптимальный<span class="mono">${num(opt.price)} ₽</span></button>
+      </div>
+      <div class="m-card">
+        ${r.order.map((c,i)=>{
+          const edge=i===0||i===r.order.length-1, l=r.legs[i];
+          const stop=S.stops.find(x=>x.city===c);
+          return `<div class="cityrow${edge?' edge':''}" style="border-bottom:0"><div class="n">${i+1}</div>
+            <div class="nm">${c}<span>${i===0?'старт':edge?'финиш':plural(stop?stop.days:0,'день','дня','дней')}</span></div><span></span></div>`
+            + (l?`<div class="mleg"><div class="a"><b>${l.air}</b><span class="mono" style="font-size:11px;color:var(--muted)">${l.no}</span>
+                <span class="p mono">${rub(l.price)}</span></div>
+              <div class="b"><span class="mono">${fmtD(dates[i])}</span>${l.dep?`<span class="mono">${l.dep}→${l.arr}${l.plusDay?' +1':''}</span>`:''}<span>${dur(l.mins)}</span>${l.night?'<span class="pill">ночной</span>':''}</div>
+              <a class="buy" href="#" data-buy="${i}">Купить билет</a></div>`:'');
+        }).join('')}
+        <div class="totrow"><div><div class="m-sub" style="margin:0">${plural(r.legs.length,'перелёт','перелёта','перелётов')}</div><div style="font-size:12.5px;font-weight:700">Все билеты</div></div>
+          <div class="v mono">${rub(r.price)}</div></div>
+      </div>`,
+      dock:`<button class="btn" data-go="pay">Оплатить ${rub(r.price)}</button><p class="hint">${st.variant==='opt'?'Оптимальный порядок':'Ваш порядок'} · ${r.order.length} городов</p>`};
+  }
+  function scPay(){
+    const r=R(), dates=legDates(r,S), f=FARES.find(x=>x.id===st.fare);
+    if(st.paid) return {title:'Готово',step:'',back:false,body:`
+      <div class="okmark">✓</div>
+      <h2 class="m-h" style="text-align:center">Билеты оплачены</h2>
+      <p class="m-sub" style="text-align:center">Заказ <b class="mono">${st.order}</b> · ${rub(grand())}<br>Квитанции отправлены на ${st.form.email}</p>
+      <div class="m-card">
+        <label class="m-lbl">Перелёты в заказе</label>
+        ${r.legs.map((l,i)=>`<div class="cityrow" style="grid-template-columns:minmax(0,1fr) auto">
+          <div class="nm">${l.from} → ${l.to}<span class="mono">${fmtD(dates[i])} · ${l.dep?l.dep+' · ':''}${l.air} ${l.no}</span></div>
+          <b class="mono" style="font-size:13.5px">${rub(l.price)}</b></div>`).join('')}
+        <div class="totrow"><div><div class="m-sub" style="margin:0">Тариф «${f.nm}»</div><div style="font-size:12.5px;font-weight:700">Итого оплачено</div></div>
+          <div class="v mono">${rub(grand())}</div></div>
+      </div>`,
+      dock:`<button class="btn ghost" data-go="results">Вернуться к маршруту</button>`};
+    return {title:'Оплата',step:'4 из 4',back:'results',body:`
+      <div class="m-card">
+        <label class="m-lbl">Тариф · за перелёт</label>
+        <div class="fare-m">${FARES.map(x=>`<button data-fare="${x.id}" aria-pressed="${st.fare===x.id}">
+          <span class="nm">${x.nm}</span><span class="pr mono">${x.add?'+'+num(x.add)+' ₽':'0 ₽'}</span>
+          <span class="ft">${x.f}</span></button>`).join('')}</div>
+      </div>
+      <div class="m-card">
+        <label class="m-lbl">Пассажир</label>
+        <div class="m-f"><input id="m-fio" placeholder="ИВАНОВ ИВАН" value="${st.form.fio}"></div>
+        <div class="m-f" style="margin-top:8px"><input id="m-email" inputmode="email" placeholder="ivan@mail.ru" value="${st.form.email}"></div>
+      </div>
+      <div class="m-card">
+        <label class="m-lbl">Способ оплаты</label>
+        <div class="seg">${[['card','Карта'],['sbp','СБП'],['split','Частями']].map(([id,nm])=>
+          `<button data-method="${id}" aria-pressed="${st.method===id}">${nm}</button>`).join('')}</div>
+        ${st.method==='card'?`<div class="m-f" style="margin-top:10px"><input class="mono" id="m-card" inputmode="numeric" placeholder="0000 0000 0000 0000"></div>
+          <div class="m-row" style="margin-top:8px"><div class="m-f"><input class="mono" placeholder="ММ.ГГ" maxlength="5"></div><div class="m-f"><input class="mono" placeholder="CVC" maxlength="3"></div></div>`
+        :st.method==='sbp'?`<div style="margin-top:12px"><div class="qr"></div><p class="m-sub" style="margin:10px 0 0;text-align:center">Отсканируйте код в приложении банка</p></div>`
+        :`<p class="m-sub" style="margin:10px 0 0">${rub(Math.round(grand()/4))} сегодня и ещё 3 платежа каждые 2 недели, без процентов.</p>`}
+      </div>
+      <div class="m-card">
+        <div class="cityrow" style="grid-template-columns:minmax(0,1fr) auto;border-bottom:1px solid var(--line-2)">
+          <div class="nm">${plural(r.legs.length,'перелёт','перелёта','перелётов')}<span>${r.order.join(' → ')}</span></div>
+          <b class="mono" style="font-size:13.5px">${rub(r.price)}</b></div>
+        <div class="cityrow" style="grid-template-columns:minmax(0,1fr) auto;border-bottom:1px solid var(--line-2)">
+          <div class="nm" style="font-weight:400;font-size:13px">Тариф «${f.nm}» и сбор</div>
+          <b class="mono" style="font-size:13.5px">${rub(grand()-r.price)}</b></div>
+        <div class="totrow"><div style="font-size:12.5px;font-weight:700">К оплате</div><div class="v mono">${rub(grand())}</div></div>
+      </div>`,
+      dock:`<button class="btn" id="m-pay" ${valid()?'':'disabled'}>Оплатить ${rub(grand())}</button>
+        <p class="hint">${valid()?'Данные передаются по защищённому каналу':'Заполните фамилию, имя и e-mail'}</p>`};
+  }
+  const SC={search:scSearch,params:scParams,results:scResults,pay:scPay};
+
+  function frameHTML(key,label){
+    const s=SC[key]();
+    return `<div class="unit"><div class="phone" data-screen="${key}"><div class="screen">
+      <div class="status"><span class="mono">9:41</span><div class="dyn"></div><span>▮▮▮ ⌁</span></div>
+      <div class="nav">${s.back?`<button class="back" data-go="${s.back}">‹</button>`:''}
+        <div class="ttl">${s.title}</div><div class="step">${s.step}</div></div>
+      <div class="body">${s.body}</div>
+      <div class="dock">${s.dock}</div>
+      <div class="tabs">${SCREENS.map(([k,_],i)=>`<button data-go="${k}" ${st.screen===k?'aria-current="page"':''}>
+        <i>${['✎','⚙','⇄','₽'][i]}</i>${['Поиск','Детали','Варианты','Оплата'][i]}</button>`).join('')}</div>
+    </div></div><div class="cap">${label}</div></div>`;
+  }
+  function render(){
+    const f=document.getElementById('frames');
+    f.innerHTML = st.single
+      ? frameHTML(st.screen, SCREENS.find(s=>s[0]===st.screen)[1])
+      : SCREENS.map(([k,l])=>frameHTML(k,l)).join('');
+    document.getElementById('one').textContent = st.single?'Все экраны':'Один экран';
+    bind();
+  }
+  function go(k){ st.screen=k; if(st.single) render(); else { const el=document.querySelector(`[data-screen="${k}"]`); if(el) el.scrollIntoView?.({behavior:'smooth',block:'nearest'}); render(); } }
+
+  function bind(){
+    const F=document.getElementById('frames');
+    F.querySelectorAll('[data-go]').forEach(b=>b.onclick=e=>{e.preventDefault();go(b.dataset.go)});
+    F.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.stops.splice(+b.dataset.del,1);if(S.daysAuto!==false)distributeDays(S);render()});
+    const add=document.getElementById('m-add');
+    if(add) add.onclick=()=>{S.stops.push({city:'',days:2});render()};
+    const from=document.getElementById('m-from'), fin=document.getElementById('m-finish');
+    if(from) from.onchange=e=>{S.from=e.target.value;render()};
+    if(fin) fin.onchange=e=>{S.finish=e.target.value;render()};
+    F.querySelectorAll('.m-dt').forEach(i=>i.oninput=e=>{
+      e.target.value=maskDate(e.target.value); S[e.target.dataset.k]=e.target.value;
+      if(S.daysAuto!==false&&parseD(S.d1)&&parseD(S.d2)){distributeDays(S);render()}});
+    F.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{
+      const s=S.stops.find(x=>x.city===b.dataset.c); if(!s)return;
+      s.days=Math.max(1,s.days+ +b.dataset.d); S.daysAuto=false; render()});
+    const rd=document.getElementById('m-redist');
+    if(rd) rd.onclick=()=>{S.daysAuto=true;distributeDays(S);render()};
+    const bg=document.getElementById('m-budget');
+    if(bg) bg.oninput=e=>{S.budget=+e.target.value;
+      document.getElementById('m-bv').textContent=rub(S.budget);
+      e.target.style.setProperty('--fill',(S.budget-20000)/230000*100+'%')};
+    const nt=document.getElementById('m-night');
+    if(nt) nt.onclick=()=>{S.night=!S.night;render()};
+    F.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i, j=i+ +b.dataset.mv;
+      if(j<0||j>=S.prio.length)return; [S.prio[i],S.prio[j]]=[S.prio[j],S.prio[i]]; render()});
+    F.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{st.variant=b.dataset.v;render()});
+    F.querySelectorAll('[data-buy]').forEach(b=>b.onclick=e=>{e.preventDefault();go('pay')});
+    F.querySelectorAll('[data-fare]').forEach(b=>b.onclick=()=>{st.fare=b.dataset.fare;render()});
+    F.querySelectorAll('[data-method]').forEach(b=>b.onclick=()=>{st.method=b.dataset.method;render()});
+    const fio=document.getElementById('m-fio'), em=document.getElementById('m-email');
+    if(fio) fio.oninput=e=>{st.form.fio=e.target.value.toUpperCase();e.target.value=st.form.fio;
+      const p=document.getElementById('m-pay'); if(p)p.disabled=!valid()};
+    if(em) em.oninput=e=>{st.form.email=e.target.value;
+      const p=document.getElementById('m-pay'); if(p)p.disabled=!valid()};
+    const cd=document.getElementById('m-card');
+    if(cd) cd.oninput=e=>{e.target.value=digits(e.target.value).slice(0,16).replace(/(\d{4})(?=\d)/g,'$1 ')};
+    const pay=document.getElementById('m-pay');
+    if(pay) pay.onclick=()=>{ if(!valid())return;
+      st.paid=true; st.order='AV-'+(Math.floor(Math.random()*9000)+1000)+'-26'; render(); };
+  }
+  document.getElementById('one').onclick=()=>{st.single=!st.single;render()};
+  document.getElementById('reset').onclick=()=>{st.paid=false;st.screen='search';st.variant='opt';render()};
+  document.body.classList.remove('has-mbar');
+  render();
+  const saveOnLeave=()=>saveState(S);
+  addEventListener('beforeunload',saveOnLeave);
+}
+
+/* ===================== Архитектура ===================== */
+function initArchitecture(){
+  document.body.classList.remove('has-mbar');
+}
+
+/* ===== Роутер: один #app, переключение шаблонов + init-функций ===== */
+const ROUTES = {
+  main:         {cls:'page',  tpl:'tpl-main',         init:initMain,         label:'Главная'},
+  home:         {cls:'page',  tpl:'tpl-home',         init:initHome,         label:'Карта маршрута'},
+  results:      {cls:'page',  tpl:null,               init:initResults,      label:'Варианты и цены'},
+  payment:      {cls:'page',  tpl:null,               init:initPayment,      label:'Оплата'},
+  mobile:       {cls:'stage', tpl:'tpl-mobile',       init:initMobile,       label:'Мобильное приложение'},
+  architecture: {cls:'page',  tpl:'tpl-architecture', init:initArchitecture, label:'Архитектура'},
+  login:        {cls:'page',  tpl:null,               init:initLogin,        label:'Вход'},
+  register:     {cls:'page',  tpl:null,               init:initRegister,     label:'Регистрация'},
+  profile:      {cls:'page',  tpl:null,               init:initProfile,      label:'Профиль'}
+};
+const NAV_ROUTES = ['main','home','results','mobile','architecture'];
+
+const LEGACY_HREF_MAP = {
+  'Главная.html':'main', 'Авиамаршруты.html':'home', 'Результаты.html':'results',
+  'Оплата.html':'payment', 'Мобильное приложение.html':'mobile',
+  'Мобильное%20приложение.html':'mobile'
+};
+
+function renderRoute(route,params){
+  if(!ROUTES[route]) route='main';
+  params=params||{};
+  const r=ROUTES[route];
+  const app=document.getElementById('app');
+  app.className=r.cls;
+  const tpl=r.tpl?document.getElementById(r.tpl):null;
+  app.innerHTML=tpl?tpl.innerHTML:'';
+  document.body.classList.remove('has-mbar');
+  document.querySelectorAll('.tnav a[data-route]').forEach(a=>{
+    if(a.dataset.route===route) a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  });
+  window.scrollTo({top:0});
+  r.init(params);
+}
+function navigate(route,params){
+  params=params||{};
+  const go=()=>{
+    renderRoute(route,params);
+    const qs=new URLSearchParams(params).toString();
+    const newHash='#'+(ROUTES[route]?route:'main')+(qs?'?'+qs:'');
+    if(location.hash!==newHash) history.pushState(null,'',newHash);
+  };
+  /* экранам с расчётом нужны данные сервера; ensure() не бросает ошибок и при кэше мгновенный */
+  if(API.needsCalc(route)) API.ensure(loadState()).then(go,go); else go();
+}
+let loaderToken=0;
+function navigateWithLoader(route,params){
+  const ov=document.getElementById('loaderOv');
+  if(!ov){ navigate(route,params); return; }
+  const token=++loaderToken;
+  ov.classList.remove('on');
+  void ov.offsetWidth; /* форсируем reflow, чтобы анимация графа каждый раз начиналась заново 
+  */
+  ov.classList.add('on');
+  ov.setAttribute('aria-hidden','false');
+  /* анимация идёт минимум 1.3 с; расчёт на сервере выполняется параллельно с ней */
+  const calc=API.needsCalc(route)? API.ensure(loadState()) : Promise.resolve();
+  const minDelay=new Promise(r=>setTimeout(r,1300));
+  Promise.all([calc,minDelay]).then(()=>{
+    if(token!==loaderToken) return; /* пользователь уже запустил другой переход */
+    try{ navigate(route,params); }
+    finally{
+      ov.classList.remove('on');
+      ov.setAttribute('aria-hidden','true');
+    }
+  });
+}
+function parseHash(){
+  let h=(location.hash||'').replace(/^#/,'');
+  if(!h) return {route:'main',params:{}};
+  const [route,qs]=h.split('?');
+  const params={};
+  if(qs) new URLSearchParams(qs).forEach((v,k)=>params[k]=v);
+  return {route:ROUTES[route]?route:'main',params};
+}
+function navigateFromHash(){
+  const {route,params}=parseHash();
+  const go=()=>renderRoute(route,params);
+  if(API.needsCalc(route)) API.ensure(loadState()).then(go,go); else go();
+}
+window.addEventListener('popstate',navigateFromHash);
+
+/* клики по персистентной навигации */
+document.addEventListener('click',function(e){
+  const navA=e.target.closest('.tnav a[data-route], [data-route]');
+  if(navA && navA.dataset.route){
+    e.preventDefault();
+    navigate(navA.dataset.route,{});
+    return;
+  }
+  const a=e.target.closest('a');
+  if(!a) return;
+  const href=a.getAttribute('href')||'';
+  const [file,qs]=href.split('?');
+  if(LEGACY_HREF_MAP[file]){
+    e.preventDefault();
+    const params={};
+    if(qs) new URLSearchParams(qs).forEach((v,k)=>params[k]=v);
+    navigate(LEGACY_HREF_MAP[file],params);
+  }
+});
+
+/* общий datalist городов — один раз на всё приложение */
+document.getElementById('cities').innerHTML =
+  Object.keys(CITIES).map(c=>`<option value="${c}">`).join('');
+
+/* старт */
+navigateFromHash();
+
+</script>
+</body>
+</html>

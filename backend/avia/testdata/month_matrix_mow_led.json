@@ -1,0 +1,12 @@
+{
+  "success": true,
+  "data": [
+    {"show_to_affiliates": true, "trip_class": 0, "origin": "MOW", "destination": "LED", "depart_date": "2026-12-05", "return_date": "", "number_of_changes": 0, "value": 3900, "found_at": "2026-10-30T08:45:29+03:00", "distance": 632, "actual": true},
+    {"show_to_affiliates": true, "trip_class": 0, "origin": "MOW", "destination": "LED", "depart_date": "2026-12-05", "return_date": "", "number_of_changes": 1, "value": 3100, "found_at": "2026-10-30T09:12:01+03:00", "distance": 632, "actual": true},
+    {"show_to_affiliates": true, "trip_class": 1, "origin": "MOW", "destination": "LED", "depart_date": "2026-12-05", "return_date": "", "number_of_changes": 0, "value": 900, "found_at": "2026-10-30T09:12:01+03:00", "distance": 632, "actual": true},
+    {"show_to_affiliates": true, "trip_class": 0, "origin": "MOW", "destination": "LED", "depart_date": "2026-12-06", "return_date": "", "number_of_changes": 0, "value": 4200, "found_at": "2026-10-29T21:03:44Z", "distance": 632, "actual": true},
+    {"show_to_affiliates": true, "trip_class": 0, "origin": "MOW", "destination": "LED", "depart_date": "2027-01-02", "return_date": "", "number_of_changes": 0, "value": 5000, "found_at": "2026-10-29T21:03:44Z", "distance": 632, "actual": true}
+  ],
+  "error": null,
+  "currency": "rub"
+}

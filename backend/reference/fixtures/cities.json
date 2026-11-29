@@ -1,0 +1,3432 @@
+[
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Абакан",
+   "name_en": "Abakan",
+   "name_search": "абакан",
+   "iata": "ABA",
+   "country_code": "RU",
+   "lat": 53.7175644,
+   "lon": 91.4293172,
+   "weight": 1
+  },
+  "pk": 1
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Сочи",
+   "name_en": "Adler/Sochi",
+   "name_search": "сочи",
+   "iata": "AER",
+   "country_code": "RU",
+   "lat": 43.4343234,
+   "lon": 39.9339462,
+   "weight": 2
+  },
+  "pk": 2
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Архангельск",
+   "name_en": "Arkhangelsk",
+   "name_search": "архангельск",
+   "iata": "ARH",
+   "country_code": "RU",
+   "lat": 64.5472507,
+   "lon": 40.5601553,
+   "weight": 2
+  },
+  "pk": 3
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Астрахань",
+   "name_en": "Astrakhan",
+   "name_search": "астрахань",
+   "iata": "ASF",
+   "country_code": "RU",
+   "lat": 46.3588045,
+   "lon": 48.0599345,
+   "weight": 1
+  },
+  "pk": 4
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Барнаул",
+   "name_en": "Barnaul",
+   "name_search": "барнаул",
+   "iata": "BAX",
+   "country_code": "RU",
+   "lat": 53.3497499,
+   "lon": 83.7835737,
+   "weight": 2
+  },
+  "pk": 5
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Белая Гора",
+   "name_en": "Belaya Gora",
+   "name_search": "белая гора",
+   "iata": "BGN",
+   "country_code": "RU",
+   "lat": 68.555771,
+   "lon": 146.22973,
+   "weight": 1
+  },
+  "pk": 6
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Богучаны",
+   "name_en": "Boguchany",
+   "name_search": "богучаны",
+   "iata": "BGS",
+   "country_code": "RU",
+   "lat": 58.366667,
+   "lon": 97.45,
+   "weight": 1
+  },
+  "pk": 7
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Байкит",
+   "name_en": "Baykit",
+   "name_search": "байкит",
+   "iata": "BKA",
+   "country_code": "RU",
+   "lat": 61.666667,
+   "lon": 96.366667,
+   "weight": 1
+  },
+  "pk": 8
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Богородское",
+   "name_en": "Bogorodskoye",
+   "name_search": "богородское",
+   "iata": "BQG",
+   "country_code": "RU",
+   "lat": 52.378334,
+   "lon": 140.44833,
+   "weight": 1
+  },
+  "pk": 9
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Батагай",
+   "name_en": "Batagay",
+   "name_search": "батагай",
+   "iata": "BQJ",
+   "country_code": "RU",
+   "lat": 67.655,
+   "lon": 134.641667,
+   "weight": 1
+  },
+  "pk": 10
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Благовещенск",
+   "name_en": "Blagoveschensk",
+   "name_search": "благовещенск",
+   "iata": "BQS",
+   "country_code": "RU",
+   "lat": 50.2727763,
+   "lon": 127.5404017,
+   "weight": 1
+  },
+  "pk": 11
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Братск",
+   "name_en": "Bratsk",
+   "name_search": "братск",
+   "iata": "BTK",
+   "country_code": "RU",
+   "lat": 56.2928363,
+   "lon": 101.7121217,
+   "weight": 1
+  },
+  "pk": 12
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Бованенково",
+   "name_en": "Bovanenkovo",
+   "name_search": "бованенково",
+   "iata": "BVJ",
+   "country_code": "RU",
+   "lat": 70.2,
+   "lon": 68.4,
+   "weight": 1
+  },
+  "pk": 13
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Брянск",
+   "name_en": "Bryansk",
+   "name_search": "брянск",
+   "iata": "BZK",
+   "country_code": "RU",
+   "lat": 53.2635306,
+   "lon": 34.41611,
+   "weight": 1
+  },
+  "pk": 14
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Череповец",
+   "name_en": "Cherepovets",
+   "name_search": "череповец",
+   "iata": "CEE",
+   "country_code": "RU",
+   "lat": 59.132333,
+   "lon": 37.9091811,
+   "weight": 1
+  },
+  "pk": 15
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Челябинск",
+   "name_en": "Chelyabinsk",
+   "name_search": "челябинск",
+   "iata": "CEK",
+   "country_code": "RU",
+   "lat": 55.1644419,
+   "lon": 61.4368432,
+   "weight": 2
+  },
+  "pk": 16
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Чокурдах",
+   "name_en": "Chokurdakh",
+   "name_search": "чокурдах",
+   "iata": "CKH",
+   "country_code": "RU",
+   "lat": 70.63333,
+   "lon": 147.88333,
+   "weight": 1
+  },
+  "pk": 17
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Соловецкий",
+   "name_en": "Solovetsky",
+   "name_search": "соловецкий",
+   "iata": "CSH",
+   "country_code": "RU",
+   "lat": 65.02944,
+   "lon": 35.733334,
+   "weight": 1
+  },
+  "pk": 18
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Чебоксары",
+   "name_en": "Cheboksary",
+   "name_search": "чебоксары",
+   "iata": "CSY",
+   "country_code": "RU",
+   "lat": 56.1167663,
+   "lon": 47.262782,
+   "weight": 1
+  },
+  "pk": 19
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Черский",
+   "name_en": "Cherskiy",
+   "name_search": "черский",
+   "iata": "CYX",
+   "country_code": "RU",
+   "lat": 68.75,
+   "lon": 161.35,
+   "weight": 1
+  },
+  "pk": 20
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Чара",
+   "name_en": "Chara",
+   "name_search": "чара",
+   "iata": "CZR",
+   "country_code": "RU",
+   "lat": 56.9147224,
+   "lon": 118.27084,
+   "weight": 1
+  },
+  "pk": 21
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Южно-Курильск",
+   "name_en": "Yuzhno-Kurilsk",
+   "name_search": "южно-курильск",
+   "iata": "DEE",
+   "country_code": "RU",
+   "lat": 43.9584,
+   "lon": 145.683,
+   "weight": 1
+  },
+  "pk": 22
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Дальнегорск",
+   "name_en": "Dalnegorsk",
+   "name_search": "дальнегорск",
+   "iata": "DHG",
+   "country_code": "RU",
+   "lat": 44.55,
+   "lon": 135.583333,
+   "weight": 1
+  },
+  "pk": 23
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Диксон",
+   "name_en": "Dikson",
+   "name_search": "диксон",
+   "iata": "DKS",
+   "country_code": "RU",
+   "lat": 73.51667,
+   "lon": 80.36667,
+   "weight": 1
+  },
+  "pk": 24
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Дальнереченск",
+   "name_en": "Dalnerechensk",
+   "name_search": "дальнереченск",
+   "iata": "DLR",
+   "country_code": "RU",
+   "lat": 45.933333,
+   "lon": 133.733333,
+   "weight": 1
+  },
+  "pk": 25
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Депутатский",
+   "name_en": "Deputatsky",
+   "name_search": "депутатский",
+   "iata": "DPT",
+   "country_code": "RU",
+   "lat": 69.316667,
+   "lon": 139.983333,
+   "weight": 1
+  },
+  "pk": 26
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Анадырь",
+   "name_en": "Anadyr",
+   "name_search": "анадырь",
+   "iata": "DYR",
+   "country_code": "RU",
+   "lat": 64.73333,
+   "lon": 177.75,
+   "weight": 1
+  },
+  "pk": 27
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Белгород",
+   "name_en": "Belgorod",
+   "name_search": "белгород",
+   "iata": "EGO",
+   "country_code": "RU",
+   "lat": 50.5997134,
+   "lon": 36.5982621,
+   "weight": 1
+  },
+  "pk": 28
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Шахтёрск",
+   "name_en": "Shakhtyorsk",
+   "name_search": "шахтерск",
+   "iata": "EKS",
+   "country_code": "RU",
+   "lat": 49.158889,
+   "lon": 142.106944,
+   "weight": 1
+  },
+  "pk": 29
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Ербогачён",
+   "name_en": "Yerbogachen",
+   "name_search": "ербогачен",
+   "iata": "ERG",
+   "country_code": "RU",
+   "lat": 61.275,
+   "lon": 108.03,
+   "weight": 1
+  },
+  "pk": 30
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Элиста",
+   "name_en": "Elista",
+   "name_search": "элиста",
+   "iata": "ESL",
+   "country_code": "RU",
+   "lat": 46.3154883,
+   "lon": 44.2794011,
+   "weight": 1
+  },
+  "pk": 31
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Светлая",
+   "name_en": "Svetlaya",
+   "name_search": "светлая",
+   "iata": "ETL",
+   "country_code": "RU",
+   "lat": 46.533333,
+   "lon": 138.316667,
+   "weight": 1
+  },
+  "pk": 32
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Зея",
+   "name_en": "Zeya",
+   "name_search": "зея",
+   "iata": "EYA",
+   "country_code": "RU",
+   "lat": 53.733333,
+   "lon": 127.25,
+   "weight": 1
+  },
+  "pk": 33
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Белоярский",
+   "name_en": "Beloyarsky",
+   "name_search": "белоярский",
+   "iata": "EYK",
+   "country_code": "RU",
+   "lat": 63.696682,
+   "lon": 66.70121,
+   "weight": 1
+  },
+  "pk": 34
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Берёзово",
+   "name_en": "Berezovo",
+   "name_search": "березово",
+   "iata": "EZV",
+   "country_code": "RU",
+   "lat": 63.924583,
+   "lon": 65.04485,
+   "weight": 1
+  },
+  "pk": 35
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Магадан",
+   "name_en": "Magadan",
+   "name_search": "магадан",
+   "iata": "GDX",
+   "country_code": "RU",
+   "lat": 59.5594397,
+   "lon": 150.8127537,
+   "weight": 1
+  },
+  "pk": 36
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Геленджик",
+   "name_en": "Gelendzik",
+   "name_search": "геленджик",
+   "iata": "GDZ",
+   "country_code": "RU",
+   "lat": 44.5620352,
+   "lon": 38.0904574,
+   "weight": 1
+  },
+  "pk": 37
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Нижний Новгород",
+   "name_en": "Nizhniy Novgorod",
+   "name_search": "нижний новгород",
+   "iata": "GOJ",
+   "country_code": "RU",
+   "lat": 56.3268684,
+   "lon": 44.0058793,
+   "weight": 2
+  },
+  "pk": 38
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Тура",
+   "name_en": "Tura",
+   "name_search": "тура",
+   "iata": "GOY",
+   "country_code": "RU",
+   "lat": 64.283333,
+   "lon": 100.216667,
+   "weight": 1
+  },
+  "pk": 39
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Грозный",
+   "name_en": "Groznyy",
+   "name_search": "грозный",
+   "iata": "GRV",
+   "country_code": "RU",
+   "lat": 43.3168796,
+   "lon": 45.6814856,
+   "weight": 1
+  },
+  "pk": 40
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Советская Гавань",
+   "name_en": "Sovetskaya Gavan",
+   "name_search": "советская гавань",
+   "iata": "GVN",
+   "country_code": "RU",
+   "lat": 48.93,
+   "lon": 140.3,
+   "weight": 1
+  },
+  "pk": 41
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Маган",
+   "name_en": "Magan",
+   "name_search": "маган",
+   "iata": "GYG",
+   "country_code": "RU",
+   "lat": 62.1,
+   "lon": 129.533333,
+   "weight": 1
+  },
+  "pk": 42
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Ханты-Мансийск",
+   "name_en": "Khanty-Mansiysk",
+   "name_search": "ханты-мансийск",
+   "iata": "HMA",
+   "country_code": "RU",
+   "lat": 61.006057,
+   "lon": 69.0312136,
+   "weight": 1
+  },
+  "pk": 43
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Чита",
+   "name_en": "Chita",
+   "name_search": "чита",
+   "iata": "HTA",
+   "country_code": "RU",
+   "lat": 52.0515032,
+   "lon": 113.4711906,
+   "weight": 1
+  },
+  "pk": 44
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Хатанга",
+   "name_en": "Hatanga",
+   "name_search": "хатанга",
+   "iata": "HTG",
+   "country_code": "RU",
+   "lat": 71.96667,
+   "lon": 102.5,
+   "weight": 1
+  },
+  "pk": 45
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Игарка",
+   "name_en": "Igarka",
+   "name_search": "игарка",
+   "iata": "IAA",
+   "country_code": "RU",
+   "lat": 67.433334,
+   "lon": 86.63333,
+   "weight": 1
+  },
+  "pk": 46
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Ярославль",
+   "name_en": "Yaroslavl",
+   "name_search": "ярославль",
+   "iata": "IAR",
+   "country_code": "RU",
+   "lat": 57.61667,
+   "lon": 39.88333,
+   "weight": 1
+  },
+  "pk": 47
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Магас",
+   "name_en": "Magas",
+   "name_search": "магас",
+   "iata": "IGT",
+   "country_code": "RU",
+   "lat": 43.2258187,
+   "lon": 44.7641186,
+   "weight": 1
+  },
+  "pk": 48
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Ижевск",
+   "name_en": "Izhevsk",
+   "name_search": "ижевск",
+   "iata": "IJK",
+   "country_code": "RU",
+   "lat": 56.8618601,
+   "lon": 53.2324284,
+   "weight": 1
+  },
+  "pk": 49
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Тикси",
+   "name_en": "Tiksi",
+   "name_search": "тикси",
+   "iata": "IKS",
+   "country_code": "RU",
+   "lat": 71.7,
+   "lon": 128.9,
+   "weight": 1
+  },
+  "pk": 50
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Иркутск",
+   "name_en": "Irkutsk",
+   "name_search": "иркутск",
+   "iata": "IKT",
+   "country_code": "RU",
+   "lat": 52.2869741,
+   "lon": 104.3050183,
+   "weight": 2
+  },
+  "pk": 51
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Инта",
+   "name_en": "Inta",
+   "name_search": "инта",
+   "iata": "INA",
+   "country_code": "RU",
+   "lat": 66.066666,
+   "lon": 60.1,
+   "weight": 1
+  },
+  "pk": 52
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Игрим",
+   "name_en": "Igrim",
+   "name_search": "игрим",
+   "iata": "IRM",
+   "country_code": "RU",
+   "lat": 63.200756,
+   "lon": 64.433945,
+   "weight": 1
+  },
+  "pk": 53
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Итуруп",
+   "name_en": "Iturup",
+   "name_search": "итуруп",
+   "iata": "ITU",
+   "country_code": "RU",
+   "lat": 44.928646,
+   "lon": 147.61337,
+   "weight": 1
+  },
+  "pk": 54
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Иваново",
+   "name_en": "Ivanovo",
+   "name_search": "иваново",
+   "iata": "IWA",
+   "country_code": "RU",
+   "lat": 57.0050671,
+   "lon": 40.9766453,
+   "weight": 1
+  },
+  "pk": 55
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Йошкар-Ола",
+   "name_en": "Yoshkar-Ola",
+   "name_search": "йошкар-ола",
+   "iata": "JOK",
+   "country_code": "RU",
+   "lat": 56.6402225,
+   "lon": 47.883858,
+   "weight": 1
+  },
+  "pk": 56
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Киренск",
+   "name_en": "Kirensk",
+   "name_search": "киренск",
+   "iata": "KCK",
+   "country_code": "RU",
+   "lat": 57.772778,
+   "lon": 108.060833,
+   "weight": 1
+  },
+  "pk": 57
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Кемерово",
+   "name_en": "Kemerovo",
+   "name_search": "кемерово",
+   "iata": "KEJ",
+   "country_code": "RU",
+   "lat": 55.3450231,
+   "lon": 86.0623044,
+   "weight": 2
+  },
+  "pk": 58
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Калининград",
+   "name_en": "Kaliningrad",
+   "name_search": "калининград",
+   "iata": "KGD",
+   "country_code": "RU",
+   "lat": 54.7104264,
+   "lon": 20.4522144,
+   "weight": 2
+  },
+  "pk": 59
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Когалым",
+   "name_en": "Kogalym",
+   "name_search": "когалым",
+   "iata": "KGP",
+   "country_code": "RU",
+   "lat": 62.2665501,
+   "lon": 74.5446849,
+   "weight": 1
+  },
+  "pk": 60
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Хабаровск",
+   "name_en": "Khabarovsk",
+   "name_search": "хабаровск",
+   "iata": "KHV",
+   "country_code": "RU",
+   "lat": 48.4814433,
+   "lon": 135.0720666,
+   "weight": 2
+  },
+  "pk": 61
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Красноярск",
+   "name_en": "Krasnoyarsk",
+   "name_search": "красноярск",
+   "iata": "KJA",
+   "country_code": "RU",
+   "lat": 56.18113,
+   "lon": 92.48286,
+   "weight": 2
+  },
+  "pk": 62
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Красноселькуп",
+   "name_en": "Krasnoselkup",
+   "name_search": "красноселькуп",
+   "iata": "KKQ",
+   "country_code": "RU",
+   "lat": 65.70796,
+   "lon": 82.456055,
+   "weight": 1
+  },
+  "pk": 63
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Калуга",
+   "name_en": "Kaluga",
+   "name_search": "калуга",
+   "iata": "KLF",
+   "country_code": "RU",
+   "lat": 54.5135904,
+   "lon": 36.2636786,
+   "weight": 1
+  },
+  "pk": 64
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Кострома",
+   "name_en": "Kostroma",
+   "name_search": "кострома",
+   "iata": "KMW",
+   "country_code": "RU",
+   "lat": 57.7677078,
+   "lon": 40.9262609,
+   "weight": 1
+  },
+  "pk": 65
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Кодинск",
+   "name_en": "Kodinsk",
+   "name_search": "кодинск",
+   "iata": "KNY",
+   "country_code": "RU",
+   "lat": 58.683333,
+   "lon": 99.183333,
+   "weight": 1
+  },
+  "pk": 66
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Кепервеем",
+   "name_en": "Keperveyem",
+   "name_search": "кепервеем",
+   "iata": "KPW",
+   "country_code": "RU",
+   "lat": 67.816667,
+   "lon": 166.1,
+   "weight": 1
+  },
+  "pk": 67
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Курган",
+   "name_en": "Kurgan",
+   "name_search": "курган",
+   "iata": "KRO",
+   "country_code": "RU",
+   "lat": 55.4590496,
+   "lon": 65.3493207,
+   "weight": 1
+  },
+  "pk": 68
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Краснодар",
+   "name_en": "Krasnodar",
+   "name_search": "краснодар",
+   "iata": "KRR",
+   "country_code": "RU",
+   "lat": 45.0392674,
+   "lon": 38.9872209,
+   "weight": 2
+  },
+  "pk": 69
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Северо-Курильск",
+   "name_en": "Severo-Kurilsk",
+   "name_search": "северо-курильск",
+   "iata": "KRV",
+   "country_code": "RU",
+   "lat": 50.6663874710616,
+   "lon": 156.12252280213875,
+   "weight": 1
+  },
+  "pk": 70
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Котлас",
+   "name_en": "Kotlas",
+   "name_search": "котлас",
+   "iata": "KSZ",
+   "country_code": "RU",
+   "lat": 61.2490705,
+   "lon": 46.635007,
+   "weight": 1
+  },
+  "pk": 71
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Самара",
+   "name_en": "Samara",
+   "name_search": "самара",
+   "iata": "KUF",
+   "country_code": "RU",
+   "lat": 53.203772,
+   "lon": 50.1606382,
+   "weight": 2
+  },
+  "pk": 72
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Кировск (Апатиты)",
+   "name_en": "Kirovsk",
+   "name_search": "кировск (апатиты)",
+   "iata": "KVK",
+   "country_code": "RU",
+   "lat": 67.6150871,
+   "lon": 33.6612163,
+   "weight": 1
+  },
+  "pk": 73
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Марково",
+   "name_en": "Markovo",
+   "name_search": "марково",
+   "iata": "KVM",
+   "country_code": "RU",
+   "lat": 64.666667,
+   "lon": 170.416667,
+   "weight": 1
+  },
+  "pk": 74
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Кавалерово",
+   "name_en": "Kavalerovo",
+   "name_search": "кавалерово",
+   "iata": "KVR",
+   "country_code": "RU",
+   "lat": 44.266865,
+   "lon": 135.0357,
+   "weight": 1
+  },
+  "pk": 75
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Киров",
+   "name_en": "Kirov",
+   "name_search": "киров",
+   "iata": "KVX",
+   "country_code": "RU",
+   "lat": 58.6035321,
+   "lon": 49.6667983,
+   "weight": 1
+  },
+  "pk": 76
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Комсомольск-на-Амуре",
+   "name_en": "Komsomolsk-on-Amur",
+   "name_search": "комсомольск-на-амуре",
+   "iata": "KXK",
+   "country_code": "RU",
+   "lat": 50.5670331,
+   "lon": 136.9658947,
+   "weight": 1
+  },
+  "pk": 77
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Кызыл",
+   "name_en": "Kyzyl",
+   "name_search": "кызыл",
+   "iata": "KYZ",
+   "country_code": "RU",
+   "lat": 51.7150832,
+   "lon": 94.4574804,
+   "weight": 1
+  },
+  "pk": 78
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Казань",
+   "name_en": "Kazan",
+   "name_search": "казань",
+   "iata": "KZN",
+   "country_code": "RU",
+   "lat": 55.7878944,
+   "lon": 49.1233294,
+   "weight": 2
+  },
+  "pk": 79
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Лешуконское",
+   "name_en": "Leshukonskoye",
+   "name_search": "лешуконское",
+   "iata": "LDG",
+   "country_code": "RU",
+   "lat": 64.9,
+   "lon": 45.75,
+   "weight": 1
+  },
+  "pk": 80
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Санкт-Петербург",
+   "name_en": "Saint Petersburg",
+   "name_search": "санкт-петербург",
+   "iata": "LED",
+   "country_code": "RU",
+   "lat": 59.9310584,
+   "lon": 30.3609096,
+   "weight": 2
+  },
+  "pk": 81
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Липецк",
+   "name_en": "Lipetsk",
+   "name_search": "липецк",
+   "iata": "LPK",
+   "country_code": "RU",
+   "lat": 52.61667,
+   "lon": 39.6,
+   "weight": 1
+  },
+  "pk": 82
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Махачкала",
+   "name_en": "Makhachkala",
+   "name_search": "махачкала",
+   "iata": "MCX",
+   "country_code": "RU",
+   "lat": 42.9666308,
+   "lon": 47.5126285,
+   "weight": 2
+  },
+  "pk": 83
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Мотыгино",
+   "name_en": "Motygino",
+   "name_search": "мотыгино",
+   "iata": "MJY",
+   "country_code": "RU",
+   "lat": 58.190033,
+   "lon": 94.570834,
+   "weight": 1
+  },
+  "pk": 84
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Мирный",
+   "name_en": "Mirnyj",
+   "name_search": "мирный",
+   "iata": "MJZ",
+   "country_code": "RU",
+   "lat": 62.533333,
+   "lon": 114.03333,
+   "weight": 1
+  },
+  "pk": 85
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Мурманск",
+   "name_en": "Murmansk",
+   "name_search": "мурманск",
+   "iata": "MMK",
+   "country_code": "RU",
+   "lat": 68.9733113,
+   "lon": 33.0855849,
+   "weight": 2
+  },
+  "pk": 86
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Москва",
+   "name_en": "Moscow",
+   "name_search": "москва",
+   "iata": "MOW",
+   "country_code": "RU",
+   "lat": 55.755786,
+   "lon": 37.617633,
+   "weight": 2
+  },
+  "pk": 87
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Магнитогорск",
+   "name_en": "Magnitogorsk",
+   "name_search": "магнитогорск",
+   "iata": "MQF",
+   "country_code": "RU",
+   "lat": 53.3927214,
+   "lon": 59.0623067,
+   "weight": 1
+  },
+  "pk": 88
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Хонуу",
+   "name_en": "Khonuu",
+   "name_search": "хонуу",
+   "iata": "MQJ",
+   "country_code": "RU",
+   "lat": 66.45,
+   "lon": 143.233333,
+   "weight": 1
+  },
+  "pk": 89
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Минеральные Воды",
+   "name_en": "Mineralnye Vody",
+   "name_search": "минеральные воды",
+   "iata": "MRV",
+   "country_code": "RU",
+   "lat": 44.211675,
+   "lon": 43.1238527,
+   "weight": 1
+  },
+  "pk": 90
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Нальчик",
+   "name_en": "Nalchik",
+   "name_search": "нальчик",
+   "iata": "NAL",
+   "country_code": "RU",
+   "lat": 43.4949918,
+   "lon": 43.6045133,
+   "weight": 1
+  },
+  "pk": 91
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Набережные Челны (Нижнекамск)",
+   "name_en": "Naberezhnye Chelny",
+   "name_search": "набережные челны (нижнекамск)",
+   "iata": "NBC",
+   "country_code": "RU",
+   "lat": 55.7305685,
+   "lon": 52.3892885,
+   "weight": 1
+  },
+  "pk": 92
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Терней",
+   "name_en": "Terney",
+   "name_search": "терней",
+   "iata": "NEI",
+   "country_code": "RU",
+   "lat": 45.033333,
+   "lon": 136.6,
+   "weight": 1
+  },
+  "pk": 93
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Нерюнгри",
+   "name_en": "Neryungri",
+   "name_search": "нерюнгри",
+   "iata": "NER",
+   "country_code": "RU",
+   "lat": 56.6575311,
+   "lon": 124.711,
+   "weight": 1
+  },
+  "pk": 94
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Ноглики",
+   "name_en": "Nogliki",
+   "name_search": "ноглики",
+   "iata": "NGK",
+   "country_code": "RU",
+   "lat": 51.8,
+   "lon": 143.16667,
+   "weight": 1
+  },
+  "pk": 95
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Нижневартовск",
+   "name_en": "Nizhnevartovsk",
+   "name_search": "нижневартовск",
+   "iata": "NJC",
+   "country_code": "RU",
+   "lat": 60.9389425,
+   "lon": 76.5952345,
+   "weight": 1
+  },
+  "pk": 96
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Николаевск-на-Амуре",
+   "name_en": "Nikolayevsk-na-Amure",
+   "name_search": "николаевск-на-амуре",
+   "iata": "NLI",
+   "country_code": "RU",
+   "lat": 53.133333,
+   "lon": 140.733333,
+   "weight": 1
+  },
+  "pk": 97
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Нарьян-Мар",
+   "name_en": "Naryan-Mar",
+   "name_search": "нарьян-мар",
+   "iata": "NNM",
+   "country_code": "RU",
+   "lat": 67.61667,
+   "lon": 53.15,
+   "weight": 1
+  },
+  "pk": 98
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Ноябрьск",
+   "name_en": "Noyabrsk",
+   "name_search": "ноябрьск",
+   "iata": "NOJ",
+   "country_code": "RU",
+   "lat": 63.1969949,
+   "lon": 75.4423847,
+   "weight": 1
+  },
+  "pk": 99
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Новокузнецк",
+   "name_en": "Novokuznetsk",
+   "name_search": "новокузнецк",
+   "iata": "NOZ",
+   "country_code": "RU",
+   "lat": 53.7595935,
+   "lon": 87.1215705,
+   "weight": 1
+  },
+  "pk": 100
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Норильск",
+   "name_en": "Norilsk",
+   "name_search": "норильск",
+   "iata": "NSK",
+   "country_code": "RU",
+   "lat": 69.35579,
+   "lon": 88.1892939,
+   "weight": 1
+  },
+  "pk": 101
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Новый Уренгой",
+   "name_en": "Novy Urengoy",
+   "name_search": "новый уренгой",
+   "iata": "NUX",
+   "country_code": "RU",
+   "lat": 66.0956864,
+   "lon": 76.6563521,
+   "weight": 1
+  },
+  "pk": 102
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Нягань",
+   "name_en": "Nyagan",
+   "name_search": "нягань",
+   "iata": "NYA",
+   "country_code": "RU",
+   "lat": 62.129277,
+   "lon": 65.3745138,
+   "weight": 1
+  },
+  "pk": 103
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Надым",
+   "name_en": "Nadym",
+   "name_search": "надым",
+   "iata": "NYM",
+   "country_code": "RU",
+   "lat": 65.48333,
+   "lon": 72.71667,
+   "weight": 1
+  },
+  "pk": 104
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Нюрба",
+   "name_en": "Nyurba",
+   "name_search": "нюрба",
+   "iata": "NYR",
+   "country_code": "RU",
+   "lat": 63.283333,
+   "lon": 118.333333,
+   "weight": 1
+  },
+  "pk": 105
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Нижнеангарск",
+   "name_en": "Nizhneangarsk",
+   "name_search": "нижнеангарск",
+   "iata": "NZG",
+   "country_code": "RU",
+   "lat": 55.8011093,
+   "lon": 109.59389,
+   "weight": 1
+  },
+  "pk": 106
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Бодайбо",
+   "name_en": "Bodaybo",
+   "name_search": "бодайбо",
+   "iata": "ODO",
+   "country_code": "RU",
+   "lat": 57.86639,
+   "lon": 114.2425,
+   "weight": 1
+  },
+  "pk": 107
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Владикавказ",
+   "name_en": "Vladikavkaz",
+   "name_search": "владикавказ",
+   "iata": "OGZ",
+   "country_code": "RU",
+   "lat": 43.0252344,
+   "lon": 44.6659759,
+   "weight": 1
+  },
+  "pk": 108
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Оха",
+   "name_en": "Okha",
+   "name_search": "оха",
+   "iata": "OHH",
+   "country_code": "RU",
+   "lat": 53.516666,
+   "lon": 142.88333,
+   "weight": 1
+  },
+  "pk": 109
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Охотск",
+   "name_en": "Okhotsk",
+   "name_search": "охотск",
+   "iata": "OHO",
+   "country_code": "RU",
+   "lat": 59.416668,
+   "lon": 143.05,
+   "weight": 1
+  },
+  "pk": 110
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Олёкминск",
+   "name_en": "Olyokminsk",
+   "name_search": "олекминск",
+   "iata": "OLZ",
+   "country_code": "RU",
+   "lat": 60.366667,
+   "lon": 120.416667,
+   "weight": 1
+  },
+  "pk": 111
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Омск",
+   "name_en": "Omsk",
+   "name_search": "омск",
+   "iata": "OMS",
+   "country_code": "RU",
+   "lat": 54.9913545,
+   "lon": 73.3645204,
+   "weight": 2
+  },
+  "pk": 112
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Оленёк",
+   "name_en": "Olenyok",
+   "name_search": "оленек",
+   "iata": "ONK",
+   "country_code": "RU",
+   "lat": 68.5,
+   "lon": 112.466667,
+   "weight": 1
+  },
+  "pk": 113
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Орск",
+   "name_en": "Orsk",
+   "name_search": "орск",
+   "iata": "OSW",
+   "country_code": "RU",
+   "lat": 51.2294181,
+   "lon": 58.475142,
+   "weight": 1
+  },
+  "pk": 114
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Новосибирск",
+   "name_en": "Novosibirsk",
+   "name_search": "новосибирск",
+   "iata": "OVB",
+   "country_code": "RU",
+   "lat": 54.9832693,
+   "lon": 82.8963831,
+   "weight": 2
+  },
+  "pk": 115
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Советский",
+   "name_en": "Sovetsky",
+   "name_search": "советский",
+   "iata": "OVS",
+   "country_code": "RU",
+   "lat": 61.33209,
+   "lon": 63.601887,
+   "weight": 1
+  },
+  "pk": 116
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Пермь",
+   "name_en": "Perm",
+   "name_search": "пермь",
+   "iata": "PEE",
+   "country_code": "RU",
+   "lat": 58.0091683,
+   "lon": 56.2269674,
+   "weight": 2
+  },
+  "pk": 117
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Петрозаводск",
+   "name_en": "Petrozavodsk",
+   "name_search": "петрозаводск",
+   "iata": "PES",
+   "country_code": "RU",
+   "lat": 61.7781617,
+   "lon": 34.3640395,
+   "weight": 1
+  },
+  "pk": 118
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Печора",
+   "name_en": "Pechora",
+   "name_search": "печора",
+   "iata": "PEX",
+   "country_code": "RU",
+   "lat": 65.11667,
+   "lon": 57.13333,
+   "weight": 1
+  },
+  "pk": 119
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Пенза",
+   "name_en": "Penza",
+   "name_search": "пенза",
+   "iata": "PEZ",
+   "country_code": "RU",
+   "lat": 53.2272903,
+   "lon": 45,
+   "weight": 1
+  },
+  "pk": 120
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Петропавловск-Камчатский",
+   "name_en": "Petropavlovsk-Kamchatsky",
+   "name_search": "петропавловск-камчатский",
+   "iata": "PKC",
+   "country_code": "RU",
+   "lat": 53.0583997,
+   "lon": 158.6320734,
+   "weight": 2
+  },
+  "pk": 121
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Псков",
+   "name_en": "Pskov",
+   "name_search": "псков",
+   "iata": "PKV",
+   "country_code": "RU",
+   "lat": 57.8166994,
+   "lon": 28.3344735,
+   "weight": 2
+  },
+  "pk": 122
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Певек",
+   "name_en": "Pevek",
+   "name_search": "певек",
+   "iata": "PWE",
+   "country_code": "RU",
+   "lat": 69.78333,
+   "lon": 170.6,
+   "weight": 1
+  },
+  "pk": 123
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Удачный",
+   "name_en": "Udachnyj",
+   "name_search": "удачный",
+   "iata": "PYJ",
+   "country_code": "RU",
+   "lat": 66.416664,
+   "lon": 112.05,
+   "weight": 1
+  },
+  "pk": 124
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Оренбург",
+   "name_en": "Orenburg",
+   "name_search": "оренбург",
+   "iata": "REN",
+   "country_code": "RU",
+   "lat": 51.7666482,
+   "lon": 55.1004538,
+   "weight": 1
+  },
+  "pk": 125
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Горно-Алтайск",
+   "name_en": "Gorno-Altaysk",
+   "name_search": "горно-алтайск",
+   "iata": "RGK",
+   "country_code": "RU",
+   "lat": 51.9587202,
+   "lon": 85.9601203,
+   "weight": 1
+  },
+  "pk": 126
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Тобольск",
+   "name_en": "Tobolsk",
+   "name_search": "тобольск",
+   "iata": "RMZ",
+   "country_code": "RU",
+   "lat": 58.2227256,
+   "lon": 68.2777646,
+   "weight": 1
+  },
+  "pk": 127
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Ростов-на-Дону",
+   "name_en": "Rostov",
+   "name_search": "ростов-на-дону",
+   "iata": "ROV",
+   "country_code": "RU",
+   "lat": 47.25,
+   "lon": 39.75,
+   "weight": 2
+  },
+  "pk": 128
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Саратов",
+   "name_en": "Saratov",
+   "name_search": "саратов",
+   "iata": "RTW",
+   "country_code": "RU",
+   "lat": 51.5461754,
+   "lon": 46.0154123,
+   "weight": 2
+  },
+  "pk": 129
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Преображение",
+   "name_en": "Preobrazheniye",
+   "name_search": "преображение",
+   "iata": "RZH",
+   "country_code": "RU",
+   "lat": 42.883333,
+   "lon": 133.883333,
+   "weight": 1
+  },
+  "pk": 130
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Сабетта",
+   "name_en": "Sabetta",
+   "name_search": "сабетта",
+   "iata": "SBT",
+   "country_code": "RU",
+   "lat": 71.217126,
+   "lon": 72.049568,
+   "weight": 1
+  },
+  "pk": 131
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Сыктывкар",
+   "name_en": "Syktyvkar",
+   "name_search": "сыктывкар",
+   "iata": "SCW",
+   "country_code": "RU",
+   "lat": 61.6641145,
+   "lon": 50.8168773,
+   "weight": 2
+  },
+  "pk": 132
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Среднеколымск",
+   "name_en": "Srednekolymsk",
+   "name_search": "среднеколымск",
+   "iata": "SEK",
+   "country_code": "RU",
+   "lat": 67.47922,
+   "lon": 153.735,
+   "weight": 1
+  },
+  "pk": 133
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Светлогорск",
+   "name_en": "Svetlogorsk",
+   "name_search": "светлогорск",
+   "iata": "SES",
+   "country_code": "RU",
+   "lat": 66.93762,
+   "lon": 88.35265,
+   "weight": 1
+  },
+  "pk": 134
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Сургут",
+   "name_en": "Surgut",
+   "name_search": "сургут",
+   "iata": "SGC",
+   "country_code": "RU",
+   "lat": 61.2559503,
+   "lon": 73.3845471,
+   "weight": 1
+  },
+  "pk": 135
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Симферополь",
+   "name_en": "Simferopol",
+   "name_search": "симферополь",
+   "iata": "SIP",
+   "country_code": "KX",
+   "lat": 45.020657,
+   "lon": 33.99819,
+   "weight": 2
+  },
+  "pk": 136
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Саранск",
+   "name_en": "Saransk",
+   "name_search": "саранск",
+   "iata": "SKX",
+   "country_code": "RU",
+   "lat": 54.2000477,
+   "lon": 45.1745115,
+   "weight": 1
+  },
+  "pk": 137
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Салехард",
+   "name_en": "Salekhard",
+   "name_search": "салехард",
+   "iata": "SLY",
+   "country_code": "RU",
+   "lat": 66.583336,
+   "lon": 66.6,
+   "weight": 1
+  },
+  "pk": 138
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Ставрополь",
+   "name_en": "Stavropol",
+   "name_search": "ставрополь",
+   "iata": "STW",
+   "country_code": "RU",
+   "lat": 45.0454764,
+   "lon": 41.9683431,
+   "weight": 1
+  },
+  "pk": 139
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Батагай-Алыта",
+   "name_en": "Batagay-Alyta",
+   "name_search": "батагай-алыта",
+   "iata": "SUK",
+   "country_code": "RU",
+   "lat": 67.798333,
+   "lon": 130.401111,
+   "weight": 1
+  },
+  "pk": 140
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Сунтар",
+   "name_en": "Suntar",
+   "name_search": "сунтар",
+   "iata": "SUY",
+   "country_code": "RU",
+   "lat": 62.184722,
+   "lon": 117.636111,
+   "weight": 1
+  },
+  "pk": 141
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Екатеринбург",
+   "name_en": "Yekaterinburg",
+   "name_search": "екатеринбург",
+   "iata": "SVX",
+   "country_code": "RU",
+   "lat": 56.8430993,
+   "lon": 60.6454086,
+   "weight": 2
+  },
+  "pk": 142
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Стрежевой",
+   "name_en": "Strezhevoy",
+   "name_search": "стрежевой",
+   "iata": "SWT",
+   "country_code": "RU",
+   "lat": 60.5,
+   "lon": 77,
+   "weight": 1
+  },
+  "pk": 143
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Эвенск",
+   "name_en": "Evensk",
+   "name_search": "эвенск",
+   "iata": "SWV",
+   "country_code": "RU",
+   "lat": 61.921667,
+   "lon": 159.23,
+   "weight": 1
+  },
+  "pk": 144
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Саскылах",
+   "name_en": "Saskylakh",
+   "name_search": "саскылах",
+   "iata": "SYS",
+   "country_code": "RU",
+   "lat": 71.928889,
+   "lon": 114.082222,
+   "weight": 1
+  },
+  "pk": 145
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Тамбов",
+   "name_en": "Tambov",
+   "name_search": "тамбов",
+   "iata": "TBW",
+   "country_code": "RU",
+   "lat": 52.7371109,
+   "lon": 41.4396142,
+   "weight": 1
+  },
+  "pk": 146
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Таганрог",
+   "name_en": "Taganrog",
+   "name_search": "таганрог",
+   "iata": "TGK",
+   "country_code": "RU",
+   "lat": 47.2125752,
+   "lon": 38.9159658,
+   "weight": 1
+  },
+  "pk": 147
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Бор",
+   "name_en": "Bor",
+   "name_search": "бор",
+   "iata": "TGP",
+   "country_code": "RU",
+   "lat": 61.59,
+   "lon": 89.97945,
+   "weight": 1
+  },
+  "pk": 148
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Туруханск",
+   "name_en": "Turukhansk",
+   "name_search": "туруханск",
+   "iata": "THX",
+   "country_code": "RU",
+   "lat": 65.79722,
+   "lon": 87.93528,
+   "weight": 1
+  },
+  "pk": 149
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Тюмень",
+   "name_en": "Tyumen",
+   "name_search": "тюмень",
+   "iata": "TJM",
+   "country_code": "RU",
+   "lat": 57.1553394,
+   "lon": 65.5618637,
+   "weight": 2
+  },
+  "pk": 150
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Таксимо",
+   "name_en": "Taksimo",
+   "name_search": "таксимо",
+   "iata": "TKM",
+   "country_code": "RU",
+   "lat": 56.3616676,
+   "lon": 114.92722,
+   "weight": 1
+  },
+  "pk": 151
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Талакан",
+   "name_en": "Talakan",
+   "name_search": "талакан",
+   "iata": "TLK",
+   "country_code": "RU",
+   "lat": 59.823343,
+   "lon": 110.885516,
+   "weight": 1
+  },
+  "pk": 152
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Пластун",
+   "name_en": "Plastun",
+   "name_search": "пластун",
+   "iata": "TLY",
+   "country_code": "RU",
+   "lat": 44.81465,
+   "lon": 136.28928,
+   "weight": 1
+  },
+  "pk": 153
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Томск",
+   "name_en": "Tomsk",
+   "name_search": "томск",
+   "iata": "TOF",
+   "country_code": "RU",
+   "lat": 56.4884295,
+   "lon": 84.9480469,
+   "weight": 1
+  },
+  "pk": 154
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Тарко-Сале",
+   "name_en": "Tarko-Sale",
+   "name_search": "тарко-сале",
+   "iata": "TQL",
+   "country_code": "RU",
+   "lat": 64.92134,
+   "lon": 77.797356,
+   "weight": 1
+  },
+  "pk": 155
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Тында",
+   "name_en": "Tynda",
+   "name_search": "тында",
+   "iata": "TYD",
+   "country_code": "RU",
+   "lat": 55.283333,
+   "lon": 124.73333,
+   "weight": 1
+  },
+  "pk": 156
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Ухта",
+   "name_en": "Ukhta",
+   "name_search": "ухта",
+   "iata": "UCT",
+   "country_code": "RU",
+   "lat": 63.5650976,
+   "lon": 53.6721054,
+   "weight": 1
+  },
+  "pk": 157
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Уфа",
+   "name_en": "Ufa",
+   "name_search": "уфа",
+   "iata": "UFA",
+   "country_code": "RU",
+   "lat": 54.7387621,
+   "lon": 55.9720554,
+   "weight": 2
+  },
+  "pk": 158
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Усть-Илимск",
+   "name_en": "Ust-Ilimsk",
+   "name_search": "усть-илимск",
+   "iata": "UIK",
+   "country_code": "RU",
+   "lat": 57.9845406,
+   "lon": 102.7395955,
+   "weight": 1
+  },
+  "pk": 159
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Усть-Куйга",
+   "name_en": "Ust-Kuyga",
+   "name_search": "усть-куйга",
+   "iata": "UKG",
+   "country_code": "RU",
+   "lat": 70,
+   "lon": 135.583333,
+   "weight": 1
+  },
+  "pk": 160
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Усть-Кут",
+   "name_en": "Ust-Kut",
+   "name_search": "усть-кут",
+   "iata": "UKX",
+   "country_code": "RU",
+   "lat": 56.85,
+   "lon": 105.73333,
+   "weight": 1
+  },
+  "pk": 161
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Ленск",
+   "name_en": "Lensk",
+   "name_search": "ленск",
+   "iata": "ULK",
+   "country_code": "RU",
+   "lat": 60.72248,
+   "lon": 114.83152,
+   "weight": 1
+  },
+  "pk": 162
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Ульяновск",
+   "name_en": "Ulyanovsk",
+   "name_search": "ульяновск",
+   "iata": "ULY",
+   "country_code": "RU",
+   "lat": 54.3214798,
+   "lon": 48.3856504,
+   "weight": 1
+  },
+  "pk": 163
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Усть-Мая",
+   "name_en": "Ust-Maya",
+   "name_search": "усть-мая",
+   "iata": "UMS",
+   "country_code": "RU",
+   "lat": 60.416667,
+   "lon": 134.55,
+   "weight": 1
+  },
+  "pk": 164
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Урай",
+   "name_en": "Uraj",
+   "name_search": "урай",
+   "iata": "URJ",
+   "country_code": "RU",
+   "lat": 60.11667,
+   "lon": 64.833336,
+   "weight": 1
+  },
+  "pk": 165
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Курск",
+   "name_en": "Kursk",
+   "name_search": "курск",
+   "iata": "URS",
+   "country_code": "RU",
+   "lat": 51.7482395,
+   "lon": 36.1947023,
+   "weight": 1
+  },
+  "pk": 166
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Усинск",
+   "name_en": "Usinsk",
+   "name_search": "усинск",
+   "iata": "USK",
+   "country_code": "RU",
+   "lat": 65.95,
+   "lon": 57.4,
+   "weight": 1
+  },
+  "pk": 167
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Усть-Нера",
+   "name_en": "Ust-Nera",
+   "name_search": "усть-нера",
+   "iata": "USR",
+   "country_code": "RU",
+   "lat": 64.583333,
+   "lon": 143.25,
+   "weight": 1
+  },
+  "pk": 168
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Усть-Цильма",
+   "name_en": "Ust-Tsilma",
+   "name_search": "усть-цильма",
+   "iata": "UTS",
+   "country_code": "RU",
+   "lat": 65.433334,
+   "lon": 52.2,
+   "weight": 1
+  },
+  "pk": 169
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Бугульма",
+   "name_en": "Bugulma",
+   "name_search": "бугульма",
+   "iata": "UUA",
+   "country_code": "RU",
+   "lat": 54.5298899,
+   "lon": 52.803851,
+   "weight": 1
+  },
+  "pk": 170
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Улан-Удэ",
+   "name_en": "Ulan-Ude",
+   "name_search": "улан-удэ",
+   "iata": "UUD",
+   "country_code": "RU",
+   "lat": 51.8335896,
+   "lon": 107.5840433,
+   "weight": 2
+  },
+  "pk": 171
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Южно-Сахалинск",
+   "name_en": "Yuzhno-Sakhalinsk",
+   "name_search": "южно-сахалинск",
+   "iata": "UUS",
+   "country_code": "RU",
+   "lat": 46.9640949,
+   "lon": 142.7284716,
+   "weight": 1
+  },
+  "pk": 172
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Ванавара",
+   "name_en": "Vanavara",
+   "name_search": "ванавара",
+   "iata": "VAQ",
+   "country_code": "RU",
+   "lat": 60.344444,
+   "lon": 102.283333,
+   "weight": 1
+  },
+  "pk": 173
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Северо-Енисейский",
+   "name_en": "Severo-Yeniseyskiy",
+   "name_search": "северо-енисейский",
+   "iata": "VEO",
+   "country_code": "RU",
+   "lat": 60.3756,
+   "lon": 93.035,
+   "weight": 1
+  },
+  "pk": 174
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Вологда",
+   "name_en": "Vologda",
+   "name_search": "вологда",
+   "iata": "VGD",
+   "country_code": "RU",
+   "lat": 59.2180665,
+   "lon": 39.8978053,
+   "weight": 1
+  },
+  "pk": 175
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Верхневилюйск",
+   "name_en": "Verkhnevilyuysk",
+   "name_search": "верхневилюйск",
+   "iata": "VHV",
+   "country_code": "RU",
+   "lat": 63.45,
+   "lon": 120.3,
+   "weight": 1
+  },
+  "pk": 176
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Воркута",
+   "name_en": "Vorkuta",
+   "name_search": "воркута",
+   "iata": "VKT",
+   "country_code": "RU",
+   "lat": 67.4968967,
+   "lon": 64.0602175,
+   "weight": 1
+  },
+  "pk": 177
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Волгоград",
+   "name_en": "Volgograd",
+   "name_search": "волгоград",
+   "iata": "VOG",
+   "country_code": "RU",
+   "lat": 48.708048,
+   "lon": 44.5133035,
+   "weight": 2
+  },
+  "pk": 178
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Воронеж",
+   "name_en": "Voronezh",
+   "name_search": "воронеж",
+   "iata": "VOZ",
+   "country_code": "RU",
+   "lat": 51.6683487,
+   "lon": 39.1919288,
+   "weight": 2
+  },
+  "pk": 179
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Великий Устюг",
+   "name_en": "Velikij Ustyug",
+   "name_search": "великий устюг",
+   "iata": "VUS",
+   "country_code": "RU",
+   "lat": 60.766666,
+   "lon": 46.316666,
+   "weight": 1
+  },
+  "pk": 180
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Владивосток",
+   "name_en": "Vladivostok",
+   "name_search": "владивосток",
+   "iata": "VVO",
+   "country_code": "RU",
+   "lat": 43.1332484,
+   "lon": 131.9112975,
+   "weight": 2
+  },
+  "pk": 181
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Вилюйск",
+   "name_en": "Vilyuysk",
+   "name_search": "вилюйск",
+   "iata": "VYI",
+   "country_code": "RU",
+   "lat": 63.75,
+   "lon": 121.633333,
+   "weight": 1
+  },
+  "pk": 182
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Ярцево",
+   "name_en": "Yartsevo",
+   "name_search": "ярцево",
+   "iata": "YAE",
+   "country_code": "RU",
+   "lat": 60.2544441,
+   "lon": 90.19583,
+   "weight": 1
+  },
+  "pk": 183
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Якутск",
+   "name_en": "Yakutsk",
+   "name_search": "якутск",
+   "iata": "YKS",
+   "country_code": "RU",
+   "lat": 62.0396912,
+   "lon": 129.7422192,
+   "weight": 2
+  },
+  "pk": 184
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Жиганск",
+   "name_en": "Zhigansk",
+   "name_search": "жиганск",
+   "iata": "ZIX",
+   "country_code": "RU",
+   "lat": 66.766667,
+   "lon": 123.383333,
+   "weight": 1
+  },
+  "pk": 185
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Зырянка",
+   "name_en": "Zyryanka",
+   "name_search": "зырянка",
+   "iata": "ZKP",
+   "country_code": "RU",
+   "lat": 65.738333,
+   "lon": 150.707778,
+   "weight": 1
+  },
+  "pk": 186
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Зональное",
+   "name_en": "Zonalnoye",
+   "name_search": "зональное",
+   "iata": "ZZO",
+   "country_code": "RU",
+   "lat": 50.666668,
+   "lon": 142.75,
+   "weight": 1
+  },
+  "pk": 187
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Амурзет",
+   "name_en": "Amurzet",
+   "name_search": "амурзет",
+   "iata": "АУР",
+   "country_code": "RU",
+   "lat": 47.696667,
+   "lon": 131.098056,
+   "weight": 1
+  },
+  "pk": 188
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Аян",
+   "name_en": "Ajan",
+   "name_search": "аян",
+   "iata": "АЯН",
+   "country_code": "RU",
+   "lat": 56.4302788,
+   "lon": 138.04973,
+   "weight": 1
+  },
+  "pk": 189
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Белокуриха",
+   "name_en": "Belokurikha",
+   "name_search": "белокуриха",
+   "iata": "БИХ",
+   "country_code": "RU",
+   "lat": 52.0633316,
+   "lon": 85.01833,
+   "weight": 1
+  },
+  "pk": 190
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Беринговский",
+   "name_en": "Beringovskiy",
+   "name_search": "беринговский",
+   "iata": "БНГ",
+   "country_code": "RU",
+   "lat": 63.0208321,
+   "lon": 179.29056,
+   "weight": 1
+  },
+  "pk": 191
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Вагай",
+   "name_en": "Vagay",
+   "name_search": "вагай",
+   "iata": "ВАГ",
+   "country_code": "RU",
+   "lat": 57.9272232,
+   "lon": 69.00667,
+   "weight": 1
+  },
+  "pk": 192
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Владимир",
+   "name_en": "Vladimir",
+   "name_search": "владимир",
+   "iata": "ВЛМ",
+   "country_code": "RU",
+   "lat": 56.126667,
+   "lon": 40.31667,
+   "weight": 1
+  },
+  "pk": 193
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Газимурский Завод",
+   "name_en": "Gazimursky Zavod",
+   "name_search": "газимурский завод",
+   "iata": "ГЗВ",
+   "country_code": "RU",
+   "lat": 51.54885,
+   "lon": 118.33509,
+   "weight": 1
+  },
+  "pk": 194
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Железногорск",
+   "name_en": "Zheleznogorsk",
+   "name_search": "железногорск",
+   "iata": "ЖЕЗ",
+   "country_code": "RU",
+   "lat": 57.6176256,
+   "lon": 79.46004,
+   "weight": 1
+  },
+  "pk": 195
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Залив Лаврентия",
+   "name_en": "Zaliv Lavrentija",
+   "name_search": "залив лаврентия",
+   "iata": "ЗЛА",
+   "country_code": "RU",
+   "lat": 65.5833359,
+   "lon": -171.01334,
+   "weight": 1
+  },
+  "pk": 196
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Крабозаводское",
+   "name_en": "Krabozavodskoye",
+   "name_search": "крабозаводское",
+   "iata": "КБЗ",
+   "country_code": "RU",
+   "lat": 43.83028,
+   "lon": 146.75167,
+   "weight": 1
+  },
+  "pk": 197
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Кускургуль",
+   "name_en": "Kuskurgul",
+   "name_search": "кускургуль",
+   "iata": "КГЬ",
+   "country_code": "RU",
+   "lat": 58.0916672,
+   "lon": 66.605,
+   "weight": 1
+  },
+  "pk": 198
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Казачинское",
+   "name_en": "Kazachinskoye",
+   "name_search": "казачинское",
+   "iata": "КЗЧ",
+   "country_code": "RU",
+   "lat": 56.2683334,
+   "lon": 107.57333,
+   "weight": 1
+  },
+  "pk": 199
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Краснокаменск",
+   "name_en": "Krasnokamensk",
+   "name_search": "краснокаменск",
+   "iata": "КНК",
+   "country_code": "RU",
+   "lat": 50.0499992,
+   "lon": 118.11667,
+   "weight": 1
+  },
+  "pk": 200
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Красный Яр",
+   "name_en": "Krasny Yar",
+   "name_search": "красный яр",
+   "iata": "КРЯ",
+   "country_code": "RU",
+   "lat": 53.917244,
+   "lon": 114.67277,
+   "weight": 1
+  },
+  "pk": 201
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Красный Чикой",
+   "name_en": "Krasnyiy Chikoy",
+   "name_search": "красный чикой",
+   "iata": "КСЧ",
+   "country_code": "RU",
+   "lat": 50.3708344,
+   "lon": 108.76444,
+   "weight": 1
+  },
+  "pk": 202
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Кыра",
+   "name_en": "Kyra",
+   "name_search": "кыра",
+   "iata": "КЫР",
+   "country_code": "RU",
+   "lat": 49.581065,
+   "lon": 111.977123,
+   "weight": 1
+  },
+  "pk": 203
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Лайтамак",
+   "name_en": "Laitamak",
+   "name_search": "лайтамак",
+   "iata": "ЛАЙ",
+   "country_code": "RU",
+   "lat": 58.4119453,
+   "lon": 67.45834,
+   "weight": 1
+  },
+  "pk": 204
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Мама",
+   "name_en": "Mama",
+   "name_search": "мама",
+   "iata": "МАМ",
+   "country_code": "RU",
+   "lat": 58.2999992,
+   "lon": 112.88333,
+   "weight": 1
+  },
+  "pk": 205
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Менза",
+   "name_en": "Menza",
+   "name_search": "менза",
+   "iata": "МЗА",
+   "country_code": "RU",
+   "lat": 49.430656,
+   "lon": 108.85315,
+   "weight": 1
+  },
+  "pk": 206
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Мезень",
+   "name_en": "Mezen",
+   "name_search": "мезень",
+   "iata": "МЗН",
+   "country_code": "RU",
+   "lat": 65.878334,
+   "lon": 44.21695,
+   "weight": 1
+  },
+  "pk": 207
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Манилы",
+   "name_en": "Manily",
+   "name_search": "манилы",
+   "iata": "МИЛ",
+   "country_code": "RU",
+   "lat": 62.4858322,
+   "lon": 165.3364,
+   "weight": 1
+  },
+  "pk": 208
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Мужи",
+   "name_en": "Muzhi",
+   "name_search": "мужи",
+   "iata": "МУЖ",
+   "country_code": "RU",
+   "lat": 65.398056,
+   "lon": 64.698611,
+   "weight": 1
+  },
+  "pk": 209
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Никольское",
+   "name_en": "Nikolskoe",
+   "name_search": "никольское",
+   "iata": "НИК",
+   "country_code": "RU",
+   "lat": 55.1775017,
+   "lon": 166.045,
+   "weight": 1
+  },
+  "pk": 210
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Нелькан",
+   "name_en": "Nelkan",
+   "name_search": "нелькан",
+   "iata": "НЛН",
+   "country_code": "RU",
+   "lat": 57.6416664,
+   "lon": 136.16167,
+   "weight": 1
+  },
+  "pk": 211
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Озерная",
+   "name_en": "Ozernaya",
+   "name_search": "озерная",
+   "iata": "ОЗР",
+   "country_code": "RU",
+   "lat": 51.5,
+   "lon": 156.58333,
+   "weight": 1
+  },
+  "pk": 212
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Омолон",
+   "name_en": "Omolon",
+   "name_search": "омолон",
+   "iata": "ООЛ",
+   "country_code": "RU",
+   "lat": 65.2383347,
+   "lon": 160.54195,
+   "weight": 1
+  },
+  "pk": 213
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Оссора",
+   "name_en": "Ossora",
+   "name_search": "оссора",
+   "iata": "ОСО",
+   "country_code": "RU",
+   "lat": 59.2236099,
+   "lon": 163.06639,
+   "weight": 1
+  },
+  "pk": 214
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Омсукчан",
+   "name_en": "Omsukchan",
+   "name_search": "омсукчан",
+   "iata": "ОСУ",
+   "country_code": "RU",
+   "lat": 62.4583321,
+   "lon": 155.74556,
+   "weight": 1
+  },
+  "pk": 215
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Поронайск",
+   "name_en": "Poronaisk",
+   "name_search": "поронайск",
+   "iata": "ПАЙ",
+   "country_code": "RU",
+   "lat": 49.21667,
+   "lon": 143.1,
+   "weight": 1
+  },
+  "pk": 216
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Палана",
+   "name_en": "Palana",
+   "name_search": "палана",
+   "iata": "ПАН",
+   "country_code": "RU",
+   "lat": 59.081665,
+   "lon": 159.88861,
+   "weight": 1
+  },
+  "pk": 217
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Пахачи",
+   "name_en": "Pakhachi",
+   "name_search": "пахачи",
+   "iata": "ПАЧ",
+   "country_code": "RU",
+   "lat": 60.5561104,
+   "lon": 169.10472,
+   "weight": 1
+  },
+  "pk": 218
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Сангар",
+   "name_en": "Sangar",
+   "name_search": "сангар",
+   "iata": "САГ",
+   "country_code": "RU",
+   "lat": 63.958889,
+   "lon": 127.42111,
+   "weight": 1
+  },
+  "pk": 219
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Соболево",
+   "name_en": "Sobolevo",
+   "name_search": "соболево",
+   "iata": "СБО",
+   "country_code": "RU",
+   "lat": 54.3069458,
+   "lon": 155.97417,
+   "weight": 1
+  },
+  "pk": 220
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Смирных",
+   "name_en": "Smirnykh",
+   "name_search": "смирных",
+   "iata": "СМХ",
+   "country_code": "RU",
+   "lat": 49.75,
+   "lon": 142.833328,
+   "weight": 1
+  },
+  "pk": 221
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Сеймчан",
+   "name_en": "Seymchan",
+   "name_search": "сеймчан",
+   "iata": "СМЧ",
+   "country_code": "RU",
+   "lat": 62.9166679,
+   "lon": 152.41667,
+   "weight": 1
+  },
+  "pk": 222
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Синегорье",
+   "name_en": "Sinegorye",
+   "name_search": "синегорье",
+   "iata": "СНГ",
+   "country_code": "RU",
+   "lat": 62.086505134577564,
+   "lon": 150.52713219701226,
+   "weight": 1
+  },
+  "pk": 223
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Старый Оскол",
+   "name_en": "Stary Oskol",
+   "name_search": "старый оскол",
+   "iata": "СОЛ",
+   "country_code": "RU",
+   "lat": 51.3283348,
+   "lon": 37.76667,
+   "weight": 1
+  },
+  "pk": 224
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Сусуман",
+   "name_en": "Susuman",
+   "name_search": "сусуман",
+   "iata": "ССМ",
+   "country_code": "RU",
+   "lat": 62.7672195,
+   "lon": 148.1461,
+   "weight": 1
+  },
+  "pk": 225
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Тунгокочен",
+   "name_en": "Tungokochen",
+   "name_search": "тунгокочен",
+   "iata": "ТГК",
+   "country_code": "RU",
+   "lat": 53.535625,
+   "lon": 115.627525,
+   "weight": 1
+  },
+  "pk": 226
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Тигиль",
+   "name_en": "Tigil",
+   "name_search": "тигиль",
+   "iata": "ТИГ",
+   "country_code": "RU",
+   "lat": 57.7833328,
+   "lon": 158.72667,
+   "weight": 1
+  },
+  "pk": 227
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Тиличики",
+   "name_en": "Tilichiki",
+   "name_search": "тиличики",
+   "iata": "ТИЛ",
+   "country_code": "RU",
+   "lat": 60.3852768,
+   "lon": 166.02556,
+   "weight": 1
+  },
+  "pk": 228
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Толька",
+   "name_en": "Tolka",
+   "name_search": "толька",
+   "iata": "ТЬК",
+   "country_code": "RU",
+   "lat": 63.9869461,
+   "lon": 82.05139,
+   "weight": 1
+  },
+  "pk": 229
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Усть-Кокса",
+   "name_en": "Ust'-Koksa",
+   "name_search": "усть-кокса",
+   "iata": "УКО",
+   "country_code": "RU",
+   "lat": 50.2635558,
+   "lon": 85.71014,
+   "weight": 1
+  },
+  "pk": 230
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Усть-Камчатск",
+   "name_en": "Ust-Kamchatsk",
+   "name_search": "усть-камчатск",
+   "iata": "УКЧ",
+   "country_code": "RU",
+   "lat": 56.2377777,
+   "lon": 162.68556,
+   "weight": 1
+  },
+  "pk": 231
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Усть-Омчуг",
+   "name_en": "Ust-Omchug",
+   "name_search": "усть-омчуг",
+   "iata": "УОМ",
+   "country_code": "RU",
+   "lat": 61.14759784616266,
+   "lon": 149.63504661371528,
+   "weight": 1
+  },
+  "pk": 232
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Усть-Каренга",
+   "name_en": "Ust-Karenga",
+   "name_search": "усть-каренга",
+   "iata": "УСГ",
+   "country_code": "RU",
+   "lat": 54.44278,
+   "lon": 116.522041,
+   "weight": 1
+  },
+  "pk": 233
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Усугли",
+   "name_en": "Usugli",
+   "name_search": "усугли",
+   "iata": "УСУ",
+   "country_code": "RU",
+   "lat": 52.65027,
+   "lon": 115.26423,
+   "weight": 1
+  },
+  "pk": 234
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Усть-Хайрюзово",
+   "name_en": "Ust-Khayryuzovo",
+   "name_search": "усть-хайрюзово",
+   "iata": "УХЙ",
+   "country_code": "RU",
+   "lat": 57.0991669,
+   "lon": 156.73584,
+   "weight": 1
+  },
+  "pk": 235
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Хужир",
+   "name_en": "Khuzhir",
+   "name_search": "хужир",
+   "iata": "ХЖР",
+   "country_code": "RU",
+   "lat": 53.2166672,
+   "lon": 107.395,
+   "weight": 1
+  },
+  "pk": 236
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Херпучи",
+   "name_en": "Kherpuchi",
+   "name_search": "херпучи",
+   "iata": "ХРП",
+   "country_code": "RU",
+   "lat": 52.9749985,
+   "lon": 138.81667,
+   "weight": 1
+  },
+  "pk": 237
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Чегдомын",
+   "name_en": "Chegdomyn",
+   "name_search": "чегдомын",
+   "iata": "ЧГД",
+   "country_code": "RU",
+   "lat": 51.1377792,
+   "lon": 132.93611,
+   "weight": 1
+  },
+  "pk": 238
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Чумикан",
+   "name_en": "Chumikan",
+   "name_search": "чумикан",
+   "iata": "ЧМИ",
+   "country_code": "RU",
+   "lat": 54.6949997,
+   "lon": 135.28334,
+   "weight": 1
+  },
+  "pk": 239
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Шушенское",
+   "name_en": "Shushenskoe",
+   "name_search": "шушенское",
+   "iata": "ШУШ",
+   "country_code": "RU",
+   "lat": 53.3855553,
+   "lon": 92.04472,
+   "weight": 1
+  },
+  "pk": 240
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Эльга",
+   "name_en": "Elga",
+   "name_search": "эльга",
+   "iata": "ЭГА",
+   "country_code": "RU",
+   "lat": 56.17833,
+   "lon": 130.44028,
+   "weight": 1
+  },
+  "pk": 241
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Эгвекинот",
+   "name_en": "Egvekinot",
+   "name_search": "эгвекинот",
+   "iata": "ЭГТ",
+   "country_code": "RU",
+   "lat": 66.3583298,
+   "lon": 179.11,
+   "weight": 1
+  },
+  "pk": 242
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Юмурчен",
+   "name_en": "Yumurchen",
+   "name_search": "юмурчен",
+   "iata": "ЮМР",
+   "country_code": "RU",
+   "lat": 53.613205,
+   "lon": 114.033638,
+   "weight": 1
+  },
+  "pk": 243
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Ягодное",
+   "name_en": "Yagodnoe",
+   "name_search": "ягодное",
+   "iata": "ЯГО",
+   "country_code": "RU",
+   "lat": 62.5210915402726,
+   "lon": 149.61951411049986,
+   "weight": 1
+  },
+  "pk": 244
+ },
+ {
+  "model": "reference.city",
+  "fields": {
+   "name": "Ямбург",
+   "name_en": "Yamburg",
+   "name_search": "ямбург",
+   "iata": "ЯМБ",
+   "country_code": "RU",
+   "lat": 67.9883347,
+   "lon": 75.09695,
+   "weight": 1
+  },
+  "pk": 245
+ }
+]
