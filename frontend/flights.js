@@ -15,7 +15,7 @@ window.CITIES = {
 const AIRLINES = ["Аэрофлот","S7 Airlines","Уральские авиалинии","Победа","Россия","Red Wings","Азимут","Nordwind","Смартавиа","iFly"];
 
 const hash = s => { let h=2166136261; for (const ch of String(s)) h=(h^ch.codePointAt(0))*16777619>>>0; return h>>>0; };
-const coord = c => window.CITIES[c] || window.CITIES[String(c||'').trim()] || null;
+const coord = c => window.CITIES[c] || window.CITIES[String(c||'').trim()] || (window.findCoord ? window.findCoord(c) : null);
 function dist(a,b){
   const A=coord(a),B=coord(b); if(!A||!B) return 0;
   const R=6371,p=Math.PI/180, dl=(B[0]-A[0])*p, dg=(B[1]-A[1])*p;
