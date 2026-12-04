@@ -2,8 +2,11 @@
 
 from datetime import date
 from functools import lru_cache
+import json
 import math
+from pathlib import Path
 from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.db.models import Q
@@ -11,6 +14,8 @@ from django.db.models import Q
 from .models import City, normalize_name
 
 SUPPORTED_DEEPLINK_MODES = ("plane", "train", "bus")
+CITY_CODE_PATTERN = r"\A(?:[A-Za-z]{3}|[А-Яа-яЁё]{3})\Z"
+CITY_CODE_ERROR = "Ожидается код города из 3 букв."
 
 
 def search_cities(query, limit=None):
@@ -27,8 +32,9 @@ def search_cities(query, limit=None):
         | Q(name_search__contains="-" + q)
         | Q(name_en__istartswith=q)
     )
-    if len(q) == 3:
-        condition |= Q(iata__iexact=q)
+    code = (query or "").strip().upper()
+    if len(code) == 3:
+        condition |= Q(iata=code)
 
     return list(City.objects.filter(condition).order_by("-weight", "name")[:limit])
 
@@ -55,6 +61,17 @@ def coords_by_iata():
     """{IATA: (lat, lon)} по всему справочнику. Кэшируется на процесс: справочник
     меняется только загрузкой фикстуры. Нужен имитации цен, которая считается в потоках."""
     return {iata: (lat, lon) for iata, lat, lon in City.objects.values_list("iata", "lat", "lon")}
+
+
+@lru_cache(maxsize=1)
+def _city_time_zones():
+    path = Path(__file__).with_name("fixtures") / "city_time_zones.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def city_time_zone(iata):
+    name = _city_time_zones().get(iata.upper())
+    return ZoneInfo(name) if name else None
 
 
 def build_deeplink(mode, origin, destination, day):

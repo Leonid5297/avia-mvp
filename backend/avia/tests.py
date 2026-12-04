@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone as datetime_timezone
 import json
 from pathlib import Path
 import threading
@@ -51,13 +51,30 @@ class ClientTests(SimpleTestCase):
 
     def test_takes_cheapest_economy_price_of_the_month(self):
         prices = self.fetch(SAMPLE)
-        self.assertEqual({d: p for d, (p, _) in prices.items()}, {date(2026, 12, 5): 3100, date(2026, 12, 6): 4200})
+        self.assertEqual({d: p for d, (p, _, _) in prices.items()}, {date(2026, 12, 5): 3100, date(2026, 12, 6): 4200})
+
+    def test_direct_price_requires_zero_connections(self):
+        prices = self.fetch(SAMPLE)
+        self.assertEqual(prices[date(2026, 12, 5)][2], 3900)
+        self.assertIsNone(self.fetch({"success": True, "data": [
+            {"depart_date": "2026-12-31", "value": 5000, "number_of_changes": 1},
+        ]})[date(2026, 12, 31)][2])
 
     def test_token_goes_in_header_not_in_url(self):
         self.fetch(SAMPLE)
         kwargs = self.get.call_args.kwargs
         self.assertEqual(kwargs["headers"], {"X-Access-Token": "test-token"})
         self.assertNotIn("token", kwargs["params"])
+
+    def test_request_includes_day_31(self):
+        self.fetch(SAMPLE)
+        self.assertEqual(self.get.call_args.kwargs["params"]["limit"], 31)
+
+    def test_found_at_without_offset_is_utc(self):
+        prices = self.fetch({"success": True, "data": [
+            {"depart_date": "2026-12-31", "value": 5000, "found_at": "2026-11-30T12:30:00"}
+        ]})
+        self.assertEqual(prices[date(2026, 12, 31)][1], datetime(2026, 11, 30, 12, 30, tzinfo=datetime_timezone.utc))
 
     def test_no_flights_is_empty_result(self):
         self.assertEqual(self.fetch({"success": True, "data": []}), {})
@@ -79,7 +96,7 @@ class AviaTestCase(TestCase):
             ("avia.locks.get_redis", Mock(return_value=FakeRedis())),
             ("avia.services.timezone.localdate", Mock(return_value=date(2026, 10, 31))),
             ("avia.tasks.refresh_month_task.apply_async", Mock()),
-            ("avia.client.fetch_month", Mock(return_value={date(2026, 12, 5): (3100, FOUND)})),
+            ("avia.client.fetch_month", Mock(return_value={date(2026, 12, 5): (3100, FOUND, 3900)})),
         ):
             patcher = patch(target, value)
             patcher.start()
@@ -87,15 +104,18 @@ class AviaTestCase(TestCase):
         self.fetch = client.fetch_month
         self.enqueue = refresh_month_task.apply_async
 
-    def log(self, origin="MOW", destination="LED", month=DEC, age_hours=1):
+    def log(self, origin="MOW", destination="LED", month=DEC, age_hours=1, includes_direct_data=True):
         fetched_at = timezone.now() - timedelta(hours=age_hours)
-        FetchLog.objects.create(origin=origin, destination=destination, month=month, fetched_at=fetched_at)
+        FetchLog.objects.create(
+            origin=origin, destination=destination, month=month, fetched_at=fetched_at,
+            includes_direct_data=includes_direct_data,
+        )
 
     def price(self, origin="MOW", destination="LED", day=date(2026, 12, 5), value=5000):
         PriceCache.objects.create(origin=origin, destination=destination, date=day, price=value, found_at=FOUND)
 
-    def matrix(self, day=date(2026, 12, 5)):
-        return services.get_matrix(["MOW", "LED"], [day])
+    def matrix(self, day=date(2026, 12, 5), **filters):
+        return services.get_matrix(["MOW", "LED"], [day], **filters)
 
 
 class GetMatrixTests(AviaTestCase):
@@ -115,6 +135,16 @@ class GetMatrixTests(AviaTestCase):
         self.fresh_both_ways()
         self.assertIsNone(self.matrix()[("MOW", "LED", date(2026, 12, 5))])
         self.fetch.assert_not_called()
+
+    def test_direct_query_fetches_legacy_month_and_reads_direct_price(self):
+        self.log(includes_direct_data=False)
+        self.log("LED", "MOW")
+        self.price(value=3100)
+        key = ("MOW", "LED", date(2026, 12, 5))
+        self.assertEqual(self.matrix(direct_only=True)[key], 3900)
+        self.assertEqual(self.matrix()[key], 3100)
+        self.assertIsNone(self.matrix(direct_only=True, day=date(2026, 12, 6))[(*key[:2], date(2026, 12, 6))])
+        self.fetch.assert_called_once_with("MOW", "LED", DEC)
 
     def test_stale_is_returned_and_refreshed_in_background(self):
         self.log(age_hours=25)
@@ -182,7 +212,7 @@ class GetMatrixTests(AviaTestCase):
 
     def test_every_pair_and_date_is_in_result(self):
         days = [date(2026, 12, 5), date(2027, 1, 2)]
-        self.fetch.side_effect = lambda origin, destination, month: {month: (3100, FOUND)}
+        self.fetch.side_effect = lambda origin, destination, month: {month: (3100, FOUND, 3900)}
         result = services.get_matrix(["mow", "LED", "AER"], days)
         self.assertEqual(len(result), 6 * 2)
         self.assertEqual(self.fetch.call_count, 6 * 2)  # пара + месяц

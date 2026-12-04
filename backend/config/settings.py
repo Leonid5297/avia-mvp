@@ -146,10 +146,20 @@ CITY_SEARCH_LIMIT = int(os.environ.get("CITY_SEARCH_LIMIT", "10"))
 # --- Redis и Celery ---
 REDIS_URL = os.environ.get("REDIS_URL", "redis://127.0.0.1:6379/0")
 CELERY_BROKER_URL = REDIS_URL
-CELERY_BROKER_TRANSPORT_OPTIONS = {"socket_connect_timeout": 1, "socket_timeout": 1}
-CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
-CELERY_TASK_IGNORE_RESULT = True
+CELERY_BROKER_TRANSPORT_OPTIONS = {
+    "socket_connect_timeout": 1,  # Таймаут подключения к Redis
+    "socket_timeout": 1,          # Таймаут сетевых операций
+    "visibility_timeout": 3600,  # Таймаут подтверждения задачи
+}
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True # Повторное подключение при запуске воркера
+CELERY_TASK_IGNORE_RESULT = True # Не сохранять возвращаемые результаты выполненных задач
+# Подтверждать задачу после выполнения (по умолчанию перед)
+CELERY_TASK_ACKS_LATE = True
+# Возвращать задачу при падении дочернего процесса -  при падении выполнения конкретной задачи 
+CELERY_TASK_REJECT_ON_WORKER_LOST = True
+
 CELERY_BEAT_SCHEDULE = {
+    # каждые 6 часов 
     "avia-warm-popular": {"task": "avia.warm_popular", "schedule": crontab(minute=0, hour="*/6")},
     "avia-delete-past": {"task": "avia.delete_past", "schedule": crontab(minute=30, hour=3)},
 }

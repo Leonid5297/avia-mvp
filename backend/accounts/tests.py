@@ -6,6 +6,7 @@ from unittest.mock import patch
 from django.core.cache import cache
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
+from rest_framework.throttling import ScopedRateThrottle
 
 from reference.models import City
 from routing.tests import POSITIONS, fake_matrix
@@ -129,10 +130,7 @@ class RegisterLoginTests(AuthApiTestCase):
         from django.contrib.auth import get_user_model
         self.assertTrue(get_user_model().objects.get(email="anna@example.com").password.startswith(("pbkdf2_", "argon2", "bcrypt")))
 
-    @override_settings(REST_FRAMEWORK={
-        "DEFAULT_THROTTLE_RATES": {"auth": "3/min"}, "UNAUTHENTICATED_USER": None,
-        "EXCEPTION_HANDLER": "accounts.exceptions.api_exception_handler",
-    })
+    @patch.object(ScopedRateThrottle, "THROTTLE_RATES", {"auth": "3/min"})
     def test_login_is_throttled(self):
         codes = [self.post("/api/auth/login/", {"email": "a@example.com", "password": "x"}).status_code for _ in range(5)]
         self.assertEqual(codes[:3], [401, 401, 401])

@@ -9,6 +9,7 @@ class PriceCache(models.Model):
     destination = models.CharField("Куда", max_length=3)
     date = models.DateField("Дата вылета")
     price = models.PositiveIntegerField("Цена, ₽")
+    direct_price = models.PositiveIntegerField("Цена прямого рейса, ₽", null=True, blank=True)
     found_at = models.DateTimeField("Цена найдена")
 
     class Meta:
@@ -36,6 +37,7 @@ class FetchLog(models.Model):
     destination = models.CharField("Куда", max_length=3)
     month = models.DateField("Месяц (первое число)")
     fetched_at = models.DateTimeField("Запрошено")
+    includes_direct_data = models.BooleanField(default=False)
 
     class Meta:
         db_table = "fetch_log"

@@ -15,7 +15,8 @@ python manage.py runserver
 ```
 
 Открыть <http://127.0.0.1:8000/> — Django сам отдаёт `frontend/` и `/api/`.
-Нужен интернет для карты (Leaflet/OSM) и шрифтов. Redis не обязателен: без него блокировки
+Leaflet и контур карты входят в проект. Интернет нужен для загрузки внешних шрифтов
+и обращения к реальным поставщикам цен. Redis не обязателен: без него блокировки
 отключаются, расчёт работает.
 
 Файл `backend/.env` включает имитацию: `TRAVELPAYOUTS_MOCK=1` (цены авиа по расстоянию и дню недели)
@@ -51,7 +52,10 @@ Access живёт 15 мин, refresh 7 дней; выход и смена пар
 ## API
 
 - `GET /api/cities/search?q=мос`
-- `POST /api/calculate-route/` — `{origin, destination, stops:[{city,days}], start_date:"YYYY-MM-DD", hour_cost?}` (города — IATA)
+- `POST /api/calculate-route/` — `{origin, destination, stops:[{city,days}], start_date:"YYYY-MM-DD", hour_cost?, transport_modes?, direct_only?}` (коды городов из справочника)
+  `transport_modes` задаёт предпочтения для `your` и `optimal`. Альтернативы сравнивают все виды транспорта (`plane`, `train`, `bus`).
+  При `direct_only: true` во всех вариантах учитываются только прямые перелёты на даты маршрута.
+  В ответе `alternatives` содержит дополнительные маршруты `{kind, route}`, а `meta.overall_kind` указывает на лучший по цене и времени маршрут среди всех видов транспорта.
 - `GET /api/deeplink?mode=plane|train|bus&origin=MOW&destination=LED&date=2026-12-20`
 - `GET /api/health/`
 - `POST /api/auth/register/`, `/api/auth/login/`, `/api/auth/refresh/`, `/api/auth/logout/`

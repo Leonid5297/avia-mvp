@@ -194,6 +194,9 @@ def record_search(user, result):
         "d1": start.strftime("%d.%m.%Y"),
         "d2": end.strftime("%d.%m.%Y"),
     }
+    for key in ("transport_modes", "direct_only"):
+        if key in result["meta"]:
+            state[key] = result["meta"][key]
     saving = result.get("saving") or {}
     summary = {
         "your_price": your["total_price"],

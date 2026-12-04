@@ -6,14 +6,13 @@
    Внутренний формат маршрута для интерфейса прежний: {order:[названия], legs:[...], price, mins}. */
 (function(){
   const params = new URLSearchParams(location.search);
-  const FORCE_MOCK = params.get('mock') === '1';
+  const FORCE_MOCK = params.get('mock') === '1' || location.protocol === 'file:';
   const API_TIMEOUT_MS = 20000;
   const MODE_LABEL = { plane:'Самолёт', train:'Поезд', bus:'Автобус' };
 
   const mockOptimal = window.optimal;        // старый расчёт из flights.js
   const mockLegDates = window.legDates;
   const cache = { key:null, data:null };
-  const iataByName = {};                     // «Москва» -> «MOW»
   const status = { mode: FORCE_MOCK ? 'mock' : 'pending', message: FORCE_MOCK ? 'демо-режим: аккаунт и данные хранятся в браузере' : '' };
 
   const norm = s => String(s||'').toLowerCase().replace(/ё/g,'е').trim();
@@ -225,7 +224,8 @@
     record(S){
       const d = db(), email = session.tokens && session.tokens.email; if(!email || !d.users[email]) return;
       const { yours, opt } = mockOptimal(S), stops = S.stops.filter(x => x.city);
-      const state = { from: S.from, finish: S.finish, stops: stops.map(x => ({ city: x.city, days: x.days })), d1: S.d1, d2: S.d2 };
+      const state = { from: S.from, finish: S.finish, stops: stops.map(x => ({ city: x.city, days: x.days })),
+        d1: S.d1, d2: S.d2, transport_modes: S.transport_modes, direct_only: S.direct_only };
       const summary = { your_price: yours.price, opt_price: opt.price, saving: yours.price - opt.price,
         same_order: yours.order.join() === opt.order.join(), optimal_order: opt.order };
       const list = d.history[email] = d.history[email] || [], last = list[list.length - 1];
@@ -247,35 +247,14 @@
   });
   Auth.isLocal = isLocal;
 
-  /* ---- города ---- */
-  function rememberCities(list){
-    list.forEach(c=>{
-      iataByName[norm(c.name)] = c.iata;
-      if(!window.CITIES[c.name]) window.CITIES[c.name] = [c.lat, c.lon];
-    });
-  }
-  async function searchCities(q){
-    const data = await request('/api/cities/search?q=' + encodeURIComponent(q));
-    rememberCities(data.results);
-    return data.results;
-  }
-  async function resolveIata(name){
-    const key = norm(name);
-    if(iataByName[key]) return iataByName[key];
-    const found = await searchCities(name);
-    const exact = found.find(c => norm(c.name) === key) || found[0];
-    if(!exact){ const e = new Error(`Город «${name}» не найден в справочнике`); e.business = true; throw e; }
-    iataByName[key] = exact.iata;
-    return exact.iata;
-  }
-
   /* ---- расчёт ---- */
   function hourCost(S){
     const first = (S.prio || [])[0];
     return first === 'Время в перелётах' ? 500 : 150;
   }
   function stateKey(S){
-    return JSON.stringify([S.from, S.finish, S.d1, hourCost(S), S.stops.filter(s=>s.city).map(s=>[s.city, s.days])]);
+    return JSON.stringify([S.from, S.finish, S.d1, hourCost(S), S.transport_modes, S.direct_only,
+      S.stops.filter(s=>s.city).map(s=>[s.city, s.days])]);
   }
   function adaptRoute(r){
     return {
@@ -295,15 +274,21 @@
     const start = parseD(S.d1);
     if(!start) throw Object.assign(new Error('Укажите дату начала поездки в формате ДД.ММ.ГГГГ'), {business:true});
     const names = [S.from, S.finish, ...stops.map(s=>s.city)];
-    const codes = await Promise.all(names.map(resolveIata));
+    const codes = names.map(name=>{
+      const city=window.findCity(name);
+      if(!city) throw Object.assign(new Error(`Город «${name}» не найден в справочнике`), {business:true});
+      return city.iata;
+    });
     const body = {
       origin:codes[0], destination:codes[1], start_date:toISO(start), hour_cost:hourCost(S),
+      transport_modes:S.transport_modes, direct_only:S.direct_only,
       stops: stops.map((s,i)=>({city:codes[i+2], days:Math.max(1, s.days|0)}))
     };
     const data = await request('/api/calculate-route/', { method:'POST', json:body });
     const yours = adaptRoute(data.your);
     const opt = data.optimal ? adaptRoute(data.optimal) : yours;
-    return { yours, opt, meta:data.meta };
+    const alternatives = (data.alternatives || []).map(({kind,route})=>({kind,route:adaptRoute(route)}));
+    return { yours, opt, alternatives, overallKind:data.meta.overall_kind, meta:data.meta };
   }
 
   /* Вызывается перед показом экранов, которым нужен расчёт. Никогда не бросает исключение. */
@@ -318,8 +303,11 @@
     try{
       cache.data = await calculate(S);
       cache.key = key;
-      const src = cache.data.meta.sources.plane;
-      status.mode = 'server'; status.message = src === 'mock' ? 'сервер · имитация цен' : 'сервер · цены Travelpayouts';
+      const sources = cache.data.meta.sources;
+      status.mode = 'server';
+      status.message = ({
+        mock: 'сервер · имитация цен', travelpayouts: 'сервер · цены Travelpayouts'
+      })[sources.plane] || (sources.ground === 'mock' ? 'сервер · имитация цен поездов и автобусов' : 'сервер');
     }catch(err){
       cache.key = cache.data = null;
       if(err.business){ status.mode = 'error'; status.message = err.message; }
@@ -331,7 +319,10 @@
 
   /* Синхронная подмена optimal(): кэш сервера, а при его отсутствии — мок. */
   window.optimal = function(S){
-    if(cache.data && cache.key === stateKey(S)) return { yours:cache.data.yours, opt:cache.data.opt };
+    if(cache.data && cache.key === stateKey(S)){
+      const {yours,opt,alternatives,overallKind}=cache.data;
+      return {yours,opt,alternatives,overallKind};
+    }
     return mockOptimal(S);
   };
   window.legDates = function(r, S){
@@ -353,7 +344,6 @@
     let el = document.getElementById('srcBadge');
     if(!el){
       el = document.createElement('div'); el.id = 'srcBadge';
-      el.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:950;font:600 11.5px/1.3 Manrope,sans-serif;padding:6px 10px;border-radius:8px;max-width:70vw;pointer-events:none';
       document.body.appendChild(el);
     }
     const bad = status.mode === 'error', demo = status.mode === 'mock';
@@ -363,24 +353,8 @@
     el.style.display = status.message ? 'block' : 'none';
   }
 
-  /* ---- автодополнение городов с сервера ---- */
-  let timer = null;
-  document.addEventListener('input', e => {
-    const inp = e.target;
-    if(FORCE_MOCK || status.mode === 'mock' || !inp.matches || !inp.matches('input[list="cities"]')) return;
-    const q = inp.value.trim();
-    if(q.length < 2) return;
-    clearTimeout(timer);
-    timer = setTimeout(async () => {
-      try{
-        const list = await searchCities(q);
-        document.getElementById('cities').innerHTML = list.map(c=>`<option value="${c.name}">`).join('');
-      }catch(err){ /* без сервера остаётся локальный список */ }
-    }, 200);
-  });
-
   serverUp().then(up => { if(!up){ status.mode = 'mock'; status.message = 'демо-режим: аккаунт и данные хранятся в браузере'; renderBadge(); } });
   window.Auth = Auth;
-  window.API = { ensure, searchCities, status, renderBadge, request,
+  window.API = { ensure, status, renderBadge, request,
     needsCalc: route => ['home','results','payment','mobile'].includes(route) };
 })();

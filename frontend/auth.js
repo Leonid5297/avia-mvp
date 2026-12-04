@@ -32,9 +32,9 @@
   .prof-stats{display:flex;gap:8px;margin-top:16px}
   .prof-stats button{flex:1;background:var(--card-2);border-radius:12px;padding:10px 6px;font-size:12px;color:var(--muted)}
   .prof-stats button b{display:block;font-size:20px;color:var(--ink);font-family:"Cormorant Garamond",Georgia,serif}
-  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
-  .tabs button{padding:9px 15px;border-radius:999px;font-weight:700;font-size:13.5px;color:var(--ink-2);background:var(--card-2)}
-  .tabs button[aria-selected=true]{background:var(--btn);color:#fff}
+  .prof .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+  .prof .tabs button{padding:9px 15px;border-radius:999px;font-weight:700;font-size:13.5px;color:var(--ink-2);background:var(--card-2)}
+  .prof .tabs button[aria-selected=true]{background:var(--btn);color:#fff}
   .formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
   .formgrid .full{grid-column:1/-1}
   .item{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:14px 0;border-top:1px solid var(--line-2)}
@@ -82,6 +82,15 @@
       : `<a href="#" data-route="login">Войти</a>`;
     const cur = (location.hash || '').replace(/^#/, '').split('?')[0];
     box.querySelectorAll('a').forEach(a => a.dataset.route === cur && a.setAttribute('aria-current', 'page'));
+    const mobile = $('mobile-account');
+    if(mobile){
+      const route = Auth.isIn() ? 'profile' : 'login';
+      mobile.dataset.route = route;
+      mobile.href = '#' + route;
+      mobile.textContent = route === 'profile' ? 'Профиль' : 'Войти';
+      if(cur === route) mobile.setAttribute('aria-current', 'page');
+      else mobile.removeAttribute('aria-current');
+    }
   }
   Auth.onChange(renderAccount);
   renderAccount();
@@ -196,12 +205,13 @@
   const rubS = n => (n == null ? '—' : rub(n));
   const routeLine = st => [st.from, ...(st.stops || []).map(s => s.city), st.finish].map(esc).join(' → ');
 
-  function openState(st){
+  function openState(st,kind){
     const S = Object.assign(loadState(), {
       from: st.from, finish: st.finish, stops: st.stops.map(s => ({ city: s.city, days: s.days })),
-      d1: st.d1, d2: st.d2, daysAuto: false });
+      d1: st.d1, d2: st.d2, daysAuto: false,
+      transport_modes: st.transport_modes ?? TRANSPORT_MODES, direct_only: st.direct_only ?? false });
     saveState(S);
-    navigateWithLoader('results');
+    navigateWithLoader('results', kind ? {r:kind} : {});
   }
 
   window.initProfile = function(params){
@@ -289,7 +299,7 @@
           return `<div class="item" data-id="${it.id}"><div class="it-main"><b>${esc(it.title || 'Маршрут')}</b>
             <div class="it-route">${routeLine(st)}</div>
             <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill mono">${esc(st.d1)} — ${esc(st.d2)}</span>
-              ${sm.variant ? `<span class="pill">${sm.variant === 'opt' ? 'Оптимальный порядок' : 'Мой порядок'}</span>` : ''}
+              ${sm.variant ? `<span class="pill">${esc(sm.variant_title || ROUTE_LABELS[sm.variant]?.title || 'Маршрут')}</span>` : ''}
               ${sm.price != null ? `<span class="pill mono">${rubS(sm.price)}</span>` : ''}
               ${sm.saving > 0 ? `<span class="pill g mono">−${rubS(sm.saving)}</span>` : ''}</div>
             <div class="xs muted" style="margin-top:6px">Сохранено ${esc(fmtDT(it.created_at))}</div></div>
@@ -318,7 +328,7 @@
     function bindItems(items, remove, doneMsg){
       $('list').querySelectorAll('.item').forEach(row => {
         const it = items.find(x => String(x.id) === row.dataset.id);
-        row.querySelector('[data-open]').onclick = () => openState(it.state);
+        row.querySelector('[data-open]').onclick = () => openState(it.state,it.summary?.variant);
         row.querySelector('[data-del]').onclick = async () => {
           try{ await remove(it.id); await Auth.refreshUser(); toast(doneMsg); render(); }catch(err){ toast(err.message); }
         };
@@ -352,13 +362,18 @@
     for(const ch of str){ const c = ch.codePointAt(0); a = Math.imul(a ^ c, 16777619) >>> 0; b = Math.imul(b ^ c, 2246822519) >>> 0; }
     return a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0');
   }
-  const routeKey = (S, kind) => h64(JSON.stringify([S.from, S.finish, S.d1,
-    S.stops.filter(s => s.city).map(s => [s.city, s.days]), kind]));
+  function routeKey(S, kind){
+    const key=[S.from, S.finish, S.d1, S.stops.filter(s => s.city).map(s => [s.city, s.days]), kind];
+    if(S.direct_only || S.transport_modes.length!==TRANSPORT_MODES.length) key.push(S.transport_modes,S.direct_only);
+    return h64(JSON.stringify(key));
+  }
 
   window.heartBtn = kind => `<button class="heart" data-heart="${kind}" aria-pressed="false" aria-label="Сохранить маршрут" title="Сохранить маршрут">♡</button>`;
 
-  window.bindHearts = function(S, routes, saving){
+  window.bindHearts = function(S, choices){
     const buttons = [...document.querySelectorAll('[data-heart]')];
+    const variants = new Map(choices.map(choice=>[choice.kind,choice]));
+    const yours = choices[0].route;
     let saved = [];
     const paint = () => buttons.forEach(b => {
       const on = saved.some(x => x.key === routeKey(S, b.dataset.heart));
@@ -369,15 +384,18 @@
     if(Auth.isIn()) Auth.listSaved().then(list => { saved = list; paint(); }).catch(() => {});
     buttons.forEach(btn => btn.onclick = async () => {
       if(!Auth.isIn()){ toast('Войдите, чтобы сохранять маршруты'); navigate('login', { next: 'results' }); return; }
-      const kind = btn.dataset.heart, key = routeKey(S, kind), existing = saved.find(x => x.key === key), r = routes[kind];
+      const kind = btn.dataset.heart, key = routeKey(S, kind), existing = saved.find(x => x.key === key);
+      const {route:r,title} = variants.get(kind);
+      const saving = yours.complete!==false && r.complete!==false ? Math.max(0,yours.price-r.price) : 0;
       btn.disabled = true;
       try{
         if(existing){ await Auth.unsave(existing.id); saved = saved.filter(x => x.id !== existing.id); toast('Убрано из сохранённых'); }
         else{
           const item = await Auth.save({
-            key, title: `${S.from} → ${S.finish} · ${kind === 'opt' ? 'оптимальный порядок' : 'мой порядок'}`,
-            state: { from: S.from, finish: S.finish, stops: S.stops.filter(s => s.city).map(s => ({ city: s.city, days: s.days })), d1: S.d1, d2: S.d2 },
-            summary: { variant: kind, price: r.price, mins: r.mins, order: r.order, saving: kind === 'opt' ? saving : 0 } });
+            key, title: `${S.from} → ${S.finish} · ${title.toLowerCase()}`,
+            state: { from: S.from, finish: S.finish, stops: S.stops.filter(s => s.city).map(s => ({ city: s.city, days: s.days })),
+              d1: S.d1, d2: S.d2, transport_modes: S.transport_modes, direct_only: S.direct_only },
+            summary: { variant: kind, variant_title: title, price: r.price, mins: r.mins, order: r.order, saving } });
           saved.push(item); toast('Маршрут сохранён ♥');
         }
         paint(); Auth.refreshUser().catch(() => {});

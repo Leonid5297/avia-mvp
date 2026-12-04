@@ -19,7 +19,7 @@ def error_response(message, fields=None, status=400):
 class CalculateRouteView(APIView):
     """POST /api/calculate-route/ — оптимальный порядок городов и сравнение с порядком пользователя.
 
-    Запрос:  {origin, destination, stops: [{city, days}], start_date: "YYYY-MM-DD", hour_cost?}
+    Запрос:  {origin, destination, stops: [{city, days}], start_date, hour_cost?, transport_modes?, direct_only?}
     Ответ:   {your, optimal, same_order, saving, meta}. Города — IATA-коды.
     Ошибки:  400 {"error": "<текст для пользователя>", "fields": {поле: [сообщения]}}
 

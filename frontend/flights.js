@@ -1,21 +1,10 @@
 /* Общая логика: города, цены перелётов, оптимальный порядок, состояние поиска */
-window.CITIES = {
-  "Москва":[55.7558,37.6173],"Санкт-Петербург":[59.9311,30.3609],"Казань":[55.7963,49.1088],
-  "Екатеринбург":[56.8389,60.6057],"Новосибирск":[55.0084,82.9357],"Сочи":[43.5855,39.7231],
-  "Калининград":[54.7104,20.4522],"Красноярск":[56.0153,92.8932],"Иркутск":[52.2870,104.3050],
-  "Владивосток":[43.1155,131.8855],"Мурманск":[68.9585,33.0827],"Уфа":[54.7388,55.9721],
-  "Самара":[53.1959,50.1002],"Нижний Новгород":[56.3269,44.0075],"Пермь":[58.0105,56.2502],
-  "Челябинск":[55.1644,61.4368],"Ростов-на-Дону":[47.2357,39.7015],"Краснодар":[45.0355,38.9753],
-  "Тюмень":[57.1522,65.5272],"Омск":[54.9885,73.3242],"Архангельск":[64.5401,40.5433],
-  "Якутск":[62.0355,129.6755],"Хабаровск":[48.4827,135.0838],"Улан-Удэ":[51.8335,107.5841],
-  "Петропавловск-Камчатский":[53.0445,158.6475],"Махачкала":[42.9764,47.5024],"Волгоград":[48.7080,44.5133],
-  "Воронеж":[51.6720,39.1843],"Саратов":[51.5336,46.0343],"Барнаул":[53.3547,83.7698],
-  "Кемерово":[55.3547,86.0875],"Симферополь":[44.9521,34.1024],"Псков":[57.8194,28.3320],"Сыктывкар":[61.6688,50.8360]
-};
 const AIRLINES = ["Аэрофлот","S7 Airlines","Уральские авиалинии","Победа","Россия","Red Wings","Азимут","Nordwind","Смартавиа","iFly"];
+const TRANSPORT_LABELS = {plane:'Самолёты',train:'Поезда',bus:'Автобусы'};
+const TRANSPORT_MODES = Object.keys(TRANSPORT_LABELS);
 
 const hash = s => { let h=2166136261; for (const ch of String(s)) h=(h^ch.codePointAt(0))*16777619>>>0; return h>>>0; };
-const coord = c => window.CITIES[c] || window.CITIES[String(c||'').trim()] || (window.findCoord ? window.findCoord(c) : null);
+const coord = c => window.findCoord(c);
 function dist(a,b){
   const A=coord(a),B=coord(b); if(!A||!B) return 0;
   const R=6371,p=Math.PI/180, dl=(B[0]-A[0])*p, dg=(B[1]-A[1])*p;
@@ -33,7 +22,7 @@ function leg(from,to,nightOk){
   if(night && !nightOk){ dep=(dep+9)%12+7; night=false; price=Math.round(price*1.14/50)*50; }
   if(!night && nightOk && d>2500 && ((h>>>17)%3===0)){ dep=23; night=true; price=Math.round(price*.88/50)*50; }
   const arrM=(dep*60+depM+mins)%1440;
-  return {from,to,km:Math.round(d),price,mins,air,night,
+  return {from,to,km:Math.round(d),price,mins,air,night,mode:'plane',direct:true,
     dep:`${String(dep).padStart(2,'0')}:${String(depM).padStart(2,'0')}`,
     arr:`${String(Math.floor(arrM/60)).padStart(2,'0')}:${String(arrM%60).padStart(2,'0')}`,
     plusDay: dep*60+depM+mins>=1440,
@@ -106,11 +95,75 @@ function heldKarpOrder(S){
 function optimal(S){
   const yours=route(orderOf(S),S.night);
   const mid=S.stops.filter(s=>s.city);
-  if(mid.length<2) return {yours,opt:yours};
-  const order=heldKarpOrder(S);
-  const r=route(order,S.night);
-  const opt = r.price<yours.price ? r : yours;
-  return {yours,opt};
+  const optimized=mid.length<2?yours:route(heldKarpOrder(S),S.night);
+  const opt=optimized.price<yours.price?optimized:yours;
+  if(!S.transport_modes.includes('plane')){
+    const order=yours.order;
+    const legs=order.slice(1).map((to,i)=>({from:order[i],to,km:dist(order[i],to),mode:null,air:'Нет данных',no:'',missing:true}));
+    const unavailable={order,legs,price:0,mins:0,complete:false};
+    return {yours:unavailable,opt:unavailable,alternatives:[{kind:'overall',route:opt}],overallKind:'overall'};
+  }
+  return {yours,opt,overallKind:opt===yours?'yours':'opt'};
+}
+
+const ROUTE_LABELS = {
+  yours:{title:'Ваш порядок',subtitle:'Города в указанной последовательности'},
+  opt:{title:'Оптимальный порядок',subtitle:'Баланс цены и времени в дороге'},
+  overall:{title:'Оптимальный среди всех видов транспорта',subtitle:'Баланс цены и времени в дороге'},
+  cheap:{title:'Самый дешёвый маршрут',subtitle:'Минимальная стоимость среди всех видов транспорта'},
+  fast:{title:'Самый быстрый',subtitle:'Минимальное время в пути'},
+  other:{title:'Другой вариант',subtitle:'Те же города, другая последовательность или транспорт'}
+};
+
+function routeSignature(r){
+  return JSON.stringify(r.legs.map(l=>[l.from,l.to,l.mode,l.date]));
+}
+
+function demoAlternative(S, yours, opt){
+  const seen=new Set([routeSignature(yours),routeSignature(opt)]);
+  let other=null;
+  for(let i=1;i<opt.order.length-2;i++){
+    const order=[...opt.order];
+    [order[i],order[i+1]]=[order[i+1],order[i]];
+    const candidate=route(order,S.night);
+    if(!seen.has(routeSignature(candidate))&&(!other||candidate.price<other.price)) other=candidate;
+  }
+  return other?[{kind:'other',route:other}]:[];
+}
+
+function routeChoices(S){
+  const {yours,opt,alternatives,overallKind}=window.optimal(S);
+  const candidates=[{kind:'yours',route:yours},{kind:'opt',route:opt},...(alternatives??demoAlternative(S,yours,opt))];
+  const unique=new Map();
+  for(const {kind,route} of candidates){
+    const key=routeSignature(route);
+    const entry=unique.get(key);
+    if(entry) entry.kinds.push(kind);
+    else unique.set(key,{kind,route,kinds:[kind]});
+  }
+  const choices=[...unique.values()];
+  const overall=choices.find(({kinds})=>kinds.includes(overallKind));
+  if(overall&&!overall.kinds.includes('overall')) overall.kinds.push('overall');
+  const minPrice=Math.min(...choices.filter(({route})=>route.complete!==false).map(({route})=>route.price));
+  const cheapest=choices.find(({route})=>route.complete!==false&&route.price===minPrice);
+  const limited=S.transport_modes.length<TRANSPORT_MODES.length;
+  const transport=S.transport_modes.map(mode=>TRANSPORT_LABELS[mode].toLowerCase()).join(', ');
+  const singleMode={plane:'на самолётах',train:'на поездах',bus:'на автобусах'}[S.transport_modes[0]];
+  return choices.map(choice=>{
+    const {kind,route}=choice;
+    let {title,subtitle}=ROUTE_LABELS[kind];
+    if(limited&&kind==='yours') subtitle+=` · ${transport}`;
+    if(limited&&kind==='opt') title+=S.transport_modes.length===1?` ${singleMode}`:' с выбранным транспортом';
+    if(limited&&choice===overall&&kind!=='overall') subtitle+=' · лучший среди всех видов транспорта';
+    if(choice===cheapest){
+      if(kind==='yours') title+=' · самый дешёвый';
+      else if(route.order.length===yours.order.length&&route.order.every((city,i)=>city===yours.order[i])){
+        title='Самый дешёвый в вашем порядке';
+        if(kind==='overall') subtitle='Лучший баланс цены и времени среди всех видов транспорта';
+      }else if(kind!=='cheap') subtitle+=' · минимальная цена';
+    }
+    return {...choice,title,subtitle,cheapest:choice===cheapest};
+  });
 }
 
 /* форматирование */
@@ -119,7 +172,12 @@ const num = n => Math.round(n).toLocaleString('ru-RU').replace(/\u00A0/g,' ');
 const dur = m => (m>=60? Math.floor(m/60)+' ч '+(m%60? (m%60)+' мин':'') : m+' мин').trim();
 const plural = (n,a,b,c) => { const d=n%100,e=n%10; return n+' '+(d>10&&d<20?c:e===1?a:e>=2&&e<=4?b:c); };
 const fmtD = d => String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();
-const parseD = s => { const m=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(s||''); return m? new Date(+m[3],+m[2]-1,+m[1]) : null; };
+const parseD = s => {
+  const m=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(s||'');
+  if(!m) return null;
+  const date=new Date(+m[3],+m[2]-1,+m[1]);
+  return fmtD(date)===s?date:null;
+};
 const addDays = (d,n) => { const x=new Date(d); x.setDate(x.getDate()+n); return x; };
 const maskDate = v => v.replace(/\D/g,'').slice(0,8).replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2}\.\d{2})(\d)/,'$1.$2');
 
@@ -127,7 +185,8 @@ const maskDate = v => v.replace(/\D/g,'').slice(0,8).replace(/^(\d{2})(\d)/,'$1.
 const DEFAULT_STATE = {
   from:'Москва', finish:'Санкт-Петербург',
   stops:[{city:'Калининград',days:2},{city:'Сочи',days:4},{city:'Казань',days:2},{city:'Екатеринбург',days:3}],
-  d1:fmtD(addDays(new Date(),14)), d2:fmtD(addDays(new Date(),30)), budget:72000, night:true, daysAuto:true,
+  d1:fmtD(addDays(new Date(),14)), d2:fmtD(addDays(new Date(),30)), night:true, daysAuto:true,
+  transport_modes:TRANSPORT_MODES, direct_only:false,
   prio:['Цена','Время в перелётах','Количество городов']
 };
 /* дни в городах поровну по датам поездки; остаток — первым городам */
@@ -144,11 +203,34 @@ function distributeDays(S){
   S.stops.forEach(s=>{ if(!s.city) return; s.days=base+(k<rest?1:0); k++; });
   return S;
 }
+function totalStayDays(S){
+  return S.stops.reduce((total,{city,days})=>city?total+days:total,0);
+}
+function changeStopDays(S,stop,delta){
+  const previousDays=stop.days;
+  stop.days=Math.max(1,stop.days+delta);
+  const change=stop.days-previousDays;
+  if(!change) return;
+  S.daysAuto=false;
+  if(!stop.city) return;
+  const start=parseD(S.d1), finish=parseD(S.d2);
+  if(!start||!finish) return;
+  const requiredFinish=addDays(start,totalStayDays(S));
+  const adjustedFinish=change<0?addDays(finish,change):finish;
+  S.d2=fmtD(requiredFinish>adjustedFinish?requiredFinish:adjustedFinish);
+}
 const KEY='aviaroute.search.v1';
 function loadState(){
   let S=null;
   try{ const raw=localStorage.getItem(KEY); if(raw) S=Object.assign({},DEFAULT_STATE,JSON.parse(raw)); }catch(e){}
   if(!S) S=JSON.parse(JSON.stringify(DEFAULT_STATE));
+  if(S.from!=='') S.from=window.findCity(S.from)?.name||DEFAULT_STATE.from;
+  if(S.finish!=='') S.finish=window.findCity(S.finish)?.name||DEFAULT_STATE.finish;
+  S.stops=S.stops.map(s=>({...s,city:window.findCity(s.city)?.name||''}));
+  const savedModes=Array.isArray(S.transport_modes)?S.transport_modes:TRANSPORT_MODES;
+  S.transport_modes=TRANSPORT_MODES.filter(mode=>savedModes.includes(mode));
+  if(!S.transport_modes.length) S.transport_modes=[...TRANSPORT_MODES];
+  S.direct_only=S.direct_only===true;
   /* сохранённые даты в прошлом (сервер их не примет) сдвигаем вперёд, сохраняя длительность */
   const a=parseD(S.d1), b=parseD(S.d2), today=new Date(); today.setHours(0,0,0,0);
   if(a && a<today){

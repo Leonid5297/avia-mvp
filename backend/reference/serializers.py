@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .services import SUPPORTED_DEEPLINK_MODES
+from .services import CITY_CODE_ERROR, CITY_CODE_PATTERN, SUPPORTED_DEEPLINK_MODES
 
 
 class CitySerializer(serializers.Serializer):
@@ -17,8 +17,8 @@ class CitySearchParamsSerializer(serializers.Serializer):
 
 class DeeplinkParamsSerializer(serializers.Serializer):
     mode = serializers.ChoiceField(choices=list(SUPPORTED_DEEPLINK_MODES))
-    origin = serializers.RegexField(r"^[A-Za-z]{3}$", error_messages={"invalid": "Ожидается IATA-код из 3 букв."})
-    destination = serializers.RegexField(r"^[A-Za-z]{3}$", error_messages={"invalid": "Ожидается IATA-код из 3 букв."})
+    origin = serializers.RegexField(CITY_CODE_PATTERN, error_messages={"invalid": CITY_CODE_ERROR})
+    destination = serializers.RegexField(CITY_CODE_PATTERN, error_messages={"invalid": CITY_CODE_ERROR})
     date = serializers.DateField(input_formats=["%Y-%m-%d"])
 
     def validate(self, attrs):

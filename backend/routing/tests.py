@@ -172,6 +172,25 @@ class CalculateTests(TestCase):
             fast = self.calc(["BBB"], hour_cost=1000)["your"]["legs"][0]["mode"]
         self.assertEqual((cheap, fast), ("bus", "plane"))
 
+    def test_alternatives_compare_real_prices_and_travel_times(self):
+        modes = [{"mode": "train", "price": 500, "minutes": 300},
+                 {"mode": "bus", "price": 100, "minutes": 1200}]
+        with patch("routing.services.ground.get_options", return_value=modes):
+            result = self.calc(["BBB"], hour_cost=150)
+        extra = {item["kind"]: item["route"] for item in result["alternatives"]}
+        self.assertEqual(set(extra), {"cheap", "fast"})
+        self.assertLess(extra["cheap"]["total_price"], result["optimal"]["total_price"])
+        self.assertLess(extra["fast"]["total_minutes"], result["optimal"]["total_minutes"])
+        self.assertEqual({leg["mode"] for leg in extra["cheap"]["legs"]}, {"bus"})
+        self.assertTrue(extra["fast"]["legs"][0]["deeplink"].startswith("https://www.aviasales.ru/"))
+
+    def test_equal_objectives_show_a_distinct_transport_if_available(self):
+        with patch("routing.services.ground.get_options", return_value=[{"mode": "train", "price": 200, "minutes": 50}]):
+            result = self.calc([])
+        self.assertTrue(result["same_order"])
+        self.assertEqual([item["kind"] for item in result["alternatives"]], ["other"])
+        self.assertEqual(result["alternatives"][0]["route"]["legs"][0]["mode"], "plane")
+
     def test_validation(self):
         cases = [(["BBB", "BBB"], {}), (["AAA"], {}), (["ZZZ"], {}), ([], {"destination": "AAA"})]
         for stops, kwargs in cases:
@@ -215,7 +234,7 @@ class CalculateApiTests(TestCase):
             resp = self.post(self.body())
         self.assertEqual(resp.status_code, 200)
         data = resp.json()
-        self.assertEqual(set(data), {"your", "optimal", "same_order", "saving", "meta"})
+        self.assertEqual(set(data), {"your", "optimal", "same_order", "saving", "meta", "alternatives"})
         self.assertEqual(len(data["your"]["legs"]), 3)
         self.assertNotIn("order_codes", data["your"])
 
@@ -226,6 +245,73 @@ class CalculateApiTests(TestCase):
         data = resp.json()
         self.assertIn("error", data)
         self.assertEqual(set(data["fields"]), {"origin", "stops", "start_date"})
+
+    def test_train_preference_keeps_cheaper_bus_in_overall_variant(self):
+        options = [{"mode": "bus", "price": 100, "minutes": 300},
+                   {"mode": "train", "price": 500, "minutes": 300}]
+        with patch("routing.services.avia.get_matrix", return_value={}) as avia, patch("routing.services.ground.get_options", return_value=options):
+            resp = self.post(self.body(transport_modes=["train"], direct_only=True))
+        self.assertEqual(resp.status_code, 200)
+        avia.assert_called_once()
+        result = resp.json()
+        self.assertEqual(result["meta"]["transport_modes"], ["train"])
+        self.assertTrue(all(leg["mode"] == "train" and not leg["alternatives"] for leg in result["your"]["legs"]))
+        overall = result["alternatives"][0]
+        self.assertEqual(overall["kind"], "overall")
+        self.assertTrue(all(leg["mode"] == "bus" for leg in overall["route"]["legs"]))
+        self.assertLess(overall["route"]["total_price"], result["optimal"]["total_price"])
+
+    def test_preferred_plane_order_and_all_transport_order_are_separate(self):
+        options = [{"mode": "bus", "price": 100, "minutes": 300}]
+        with patch("routing.services.avia.get_matrix", side_effect=fake_matrix), patch("routing.services.ground.get_options", return_value=options):
+            resp = self.post(self.body(transport_modes=["plane"], hour_cost=0))
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertTrue(all(leg["mode"] == "plane" for leg in data["your"]["legs"]))
+        self.assertTrue(all(leg["mode"] == "plane" for leg in data["optimal"]["legs"]))
+        self.assertFalse(data["same_order"])
+        self.assertEqual(data["meta"]["overall_kind"], "overall")
+        self.assertEqual(data["alternatives"][0]["kind"], "overall")
+
+    def test_user_order_can_also_be_best_overall(self):
+        with patch("routing.services.avia.get_matrix", side_effect=fake_matrix):
+            resp = self.post(self.body(stops=[], transport_modes=["plane"]))
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertEqual(data["meta"]["overall_kind"], "yours")
+        self.assertEqual(data["alternatives"], [])
+
+    def test_direct_plane_search_only_requests_route_dates(self):
+        with patch("routing.services.avia.get_matrix", return_value={}) as avia, patch("routing.services.ground.get_options") as ground:
+            resp = self.post(self.body(stops=[], transport_modes=["plane"], direct_only=True))
+        self.assertEqual(resp.status_code, 200)
+        self.assertFalse(resp.json()["your"]["complete"])
+        avia.assert_called_once_with(
+            ["AAA", "EEE"], {timezone.localdate() + timedelta(days=10)}, direct_only=True,
+        )
+        self.assertTrue(ground.called)
+
+    def test_all_transport_variant_is_available_if_preferred_transport_is_missing(self):
+        bus = {"mode": "bus", "price": 100, "minutes": 300}
+        with patch("routing.services.avia.get_matrix", return_value={}), patch("routing.services.ground.get_options", return_value=[bus]):
+            resp = self.post(self.body(stops=[], transport_modes=["plane"]))
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertFalse(data["your"]["complete"])
+        self.assertIsNone(data["optimal"])
+        self.assertEqual(data["alternatives"][0]["route"]["legs"][0]["mode"], "bus")
+
+    def test_calculate_accepts_cyrillic_city_code_from_directory(self):
+        City.objects.create(name="Залив Лаврентия", iata="ЗЛА", country_code="RU", lat=65.58, lon=-171.01)
+        resp = self.client.get("/api/cities/search", {"q": "зла"})
+        self.assertEqual(resp.json()["results"][0]["iata"], "ЗЛА")
+
+        with patch.dict(POSITIONS, {"ЗЛА": 7}), patch("routing.services.avia.get_matrix", side_effect=fake_matrix):
+            resp = self.post(self.body(stops=[{"city": "зла", "days": 2}]))
+
+        self.assertEqual(resp.status_code, 200, resp.json())
+        self.assertTrue(resp.json()["your"]["complete"])
+        self.assertEqual([city["iata"] for city in resp.json()["your"]["order"]], ["AAA", "ЗЛА", "EEE"])
 
     def test_business_rule_error(self):
         resp = self.post(self.body(stops=[{"city": "BBB", "days": 2}, {"city": "BBB", "days": 2}]))

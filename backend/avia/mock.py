@@ -2,7 +2,7 @@
 
 Цены детерминированные: зависят от расстояния между городами, дня недели и
 хэша пары + даты, поэтому повторные запросы дают одно и то же. Формат результата
-тот же, что у client.fetch_month: {date: (price, found_at)}.
+тот же, что у client.fetch_month: {date: (price, found_at, direct_price)}.
 """
 
 import calendar
@@ -38,5 +38,5 @@ def month_prices(origin, destination, month):
         if day.weekday() in (4, 6):  # пятница и воскресенье дороже
             day_factor *= 1.08
         price = round((1450 + km * 3.05) * pair_factor * day_factor / 50) * 50
-        prices[day] = (int(price), found_at)
+        prices[day] = (int(price), found_at, int(price))
     return prices

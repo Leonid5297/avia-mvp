@@ -8,6 +8,7 @@ from reference.models import normalize_name
 
 SOURCE_URL = "https://api.travelpayouts.com/data/ru/cities.json"
 FIXTURE_PATH = Path(__file__).resolve().parents[2] / "fixtures" / "cities.json"
+TIME_ZONES_PATH = FIXTURE_PATH.with_name("city_time_zones.json")
 
 # В справочник попадают только российские города.
 # У Travelpayouts Крым идёт под нестандартным кодом страны KX.
@@ -63,6 +64,14 @@ class Command(BaseCommand):
             row["pk"] = pk  # стабильные id 1..N независимо от состояния базы
         FIXTURE_PATH.parent.mkdir(parents=True, exist_ok=True)
         FIXTURE_PATH.write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+        time_zones = {c["code"]: c["time_zone"] for c in cities if c.get("code") and c.get("time_zone")}
+        fixture_zones = {
+            row["fields"]["iata"]: time_zones[row["fields"]["iata"]]
+            for row in rows if row["fields"]["iata"] in time_zones
+        }
+        TIME_ZONES_PATH.write_text(
+            json.dumps(fixture_zones, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8",
+        )
 
         missing = POPULAR - {r["fields"]["name"] for r in rows if r["fields"]["weight"] == 2}
         self.stdout.write(self.style.SUCCESS(f"Записано городов: {len(rows)} -> {FIXTURE_PATH}"))
