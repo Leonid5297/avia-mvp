@@ -1,71 +1,98 @@
-# Авиамаршруты — MVP
+# Авиамаршруты
 
-Подбор оптимального порядка городов для поездки по России: цена перелётов + поезда/автобусы,
-сравнение «ваш порядок / оптимальный» (алгоритм Хелда–Карпа).
+Планировщик поездок по России через несколько городов. Укажите старт, финиш, дату выезда и длительность остановок. Приложение сравнит ваш порядок посещения городов с оптимальным и покажет на карте участки маршрута, стоимость, время в пути и ссылки на поиск билетов.
 
-## Запуск демо (одна команда после установки)
+Можно выбрать перелёты, поезда и автобусы, включить фильтр прямых рейсов и задать стоимость часа в пути. В личном кабинете доступны сохранённые маршруты и история расчётов.
 
-```bash
+## Архитектура
+
+Фронтенд на HTML, CSS и JavaScript использует Leaflet для карты и обращается к API по относительным путям `/api/`. Бэкенд представляет собой модульный монолит на Django и Django REST Framework. Приложения взаимодействуют через `services.py`.
+
+```mermaid
+flowchart LR
+    UI["Браузер · JavaScript и Leaflet"] --> API["Django REST Framework"]
+    API --> Routing["routing"]
+    API --> Reference["reference"]
+    API --> Accounts["accounts"]
+    Routing --> Reference
+    Routing --> Avia["avia"]
+    Routing --> Ground["ground"]
+    Reference --> DB[("SQLite / PostgreSQL")]
+    Accounts --> DB
+    Avia --> DB
+    Avia --> TP["Travelpayouts"]
+    Avia --> Redis[("Redis")]
+    Beat["Celery Beat"] --> Redis
+    Redis --> Worker["Celery worker"]
+    Worker --> Avia
+```
+
+| Компонент | Назначение |
+| --- | --- |
+| [`routing`](backend/routing) | Сравнивает порядок пользователя с оптимальным, подбирает транспорт и формирует альтернативы. |
+| [`reference`](backend/reference) | Хранит справочник городов, обслуживает поиск и формирует ссылки на билеты. |
+| [`avia`](backend/avia) | Получает цены перелётов из Travelpayouts и хранит кэш в базе. При отсутствии данных запрашивает цены во время расчёта. Устаревшие цены отдаёт из кэша и ставит обновление в очередь. |
+| [`ground`](backend/ground) | Оценивает стоимость и длительность поездок на поездах и автобусах по демоданным. |
+| [`accounts`](backend/accounts) | Регистрация, вход по JWT, профиль, сохранённые маршруты и история. |
+| Redis и Celery | Redis хранит очередь и блокировки от повторных запросов. Воркер обновляет авиакэш, а Celery Beat планирует прогрев популярных направлений и очистку прошлых дат. |
+
+Алгоритм Хелда–Карпа ищет оптимальный порядок остановок при заданных старте и финише. Дата каждого участка зависит от суммарного числа дней в уже посещённых городах. Критерий оптимизации — `цена + часы в пути × стоимость часа`. Данные для расчёта подготавливаются до запуска алгоритма.
+
+## Локальный запуск
+
+Создайте виртуальное окружение и подготовьте `.env` из шаблона. Команды запускаются из корня репозитория.
+
+**Windows PowerShell**
+
+```powershell
 cd backend
-python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python manage.py migrate          # создаст таблицы accounts (профили, сохранённые, история)
-python manage.py loaddata reference/fixtures/cities.json   # если база пустая (в db.sqlite3 уже есть)
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+**macOS и Linux**
+
+```sh
+cd backend
+python3 -m venv .venv
+. .venv/bin/activate
+test -f .env || cp .env.example .env
+```
+
+Остальные команды выполняются в активированном окружении из `backend/`. Справочник городов нужно загрузить при первом запуске с пустой базой.
+
+```sh
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py loaddata cities
 python manage.py runserver
 ```
 
-Открыть <http://127.0.0.1:8000/> — Django сам отдаёт `frontend/` и `/api/`.
-Leaflet и контур карты входят в проект. Интернет нужен для загрузки внешних шрифтов
-и обращения к реальным поставщикам цен. Redis не обязателен: без него блокировки
-отключаются, расчёт работает.
+Django обслуживает сайт и API с одного адреса. [Открыть локальное приложение](http://127.0.0.1:8000/).
 
-Файл `backend/.env` включает имитацию: `TRAVELPAYOUTS_MOCK=1` (цены авиа по расстоянию и дню недели)
-и `GROUND_MOCK=1` (поезда/автобусы). Для реальных цен: убрать `TRAVELPAYOUTS_MOCK`, задать `TRAVELPAYOUTS_TOKEN`.
+- По умолчанию используется SQLite. Для PostgreSQL задайте `POSTGRES_DB` и параметры подключения из [шаблона `.env.example`](backend/.env.example).
+- Шаблон `.env` включает демоданные для всех видов транспорта. Для реальных цен на перелёты задайте `TRAVELPAYOUTS_MOCK=0` и `TRAVELPAYOUTS_TOKEN`. Наземные цены остаются демонстрационными при `GROUND_MOCK=1`.
+- Для фонового обновления цен установите зависимости брокера командой `python -m pip install "celery[redis]>=5.4,<6"` и запустите Redis по адресу `REDIS_URL`. В отдельных терминалах с активированным окружением выполните `python -m celery -A config worker --pool=solo` и `python -m celery -A config beat` из `backend/`.
+- Тесты запускаются командой `python manage.py test` из `backend/`.
 
-Тесты: `python manage.py test` (должно быть ~70 тестов, включая сверку Хелда–Карпа с перебором).
+## Контракт API
 
-## Режимы фронтенда
+| Метод и путь | Назначение |
+| --- | --- |
+| `GET /api/health/` | Проверка доступности API |
+| `GET /api/cities/search?q=мос` | Поиск городов по названию или коду IATA |
+| `POST /api/calculate-route/` | Расчёт и сравнение маршрутов |
+| `GET /api/deeplink` | Ссылка на поиск билетов по виду транспорта, городам и дате |
+| `POST /api/auth/{register,login,refresh,logout}/` | Регистрация и управление сессией JWT |
+| `GET /api/profile/`, `PATCH /api/profile/`, `POST /api/profile/password/` | Профиль и смена пароля |
+| `GET /api/saved-routes/`, `POST /api/saved-routes/`, `DELETE /api/saved-routes/<id>/` | Сохранённые маршруты |
+| `GET /api/history/`, `DELETE /api/history/`, `DELETE /api/history/<id>/` | История расчётов |
 
-- Обычный (`/`): сервер → реальный расчёт; в левом нижнем углу плашка с источником данных.
-- `?mock=1`: только мок на `flights.js`, сервер не нужен.
-- Без сервера (GitHub Pages) сайт сам откатывается на мок — плашка «демо-режим».
-- Без сервера (GitHub Pages) сайт работает в **демо-режиме**: расчёт идёт в браузере, а вход, профиль, ♥ и история
-  хранятся в localStorage этого браузера (данные никуда не отправляются; для демонстрации, не для реальных паролей).
+Расчёт принимает `origin`, `destination`, `stops` (список объектов с `city` и `days`) и `start_date` в формате `YYYY-MM-DD`. Дополнительно можно передать `hour_cost`, `transport_modes` и `direct_only`. Ответ содержит исходный маршрут (`your`), оптимальный (`optimal`), экономию (`saving`) и доступные альтернативы (`alternatives`).
 
-## Публикация демо на GitHub Pages
+## Демо на GitHub Pages
 
-1. Залить проект в репозиторий (корень репозитория = папка `aviaroutes/`, ветка `main`).
-2. Settings → Pages → Source: **GitHub Actions**.
-3. `git push` — workflow `.github/workflows/pages.yml` опубликует папку `frontend/`.
-   Адрес: `https://<логин>.github.io/<репозиторий>/`.
-Файлы `backend/.env` и `db.sqlite3` в `.gitignore` и в репозиторий не попадут.
+При пуше в `main` публикуется `frontend/`, если в настройках GitHub Pages выбран источник **GitHub Actions**. [Конфигурация публикации](.github/workflows/pages.yml).
 
-## Аккаунты (JWT)
-
-Вход, регистрация и профиль: `#login`, `#register`, `#profile` (данные, фото, сохранённые ♥, история, смена пароля).
-Данные всех форм уходят на сервер. JWT (HS256) реализован на стандартной библиотеке — новых зависимостей нет.
-Access живёт 15 мин, refresh 7 дней; выход и смена пароля отзывают все выданные токены.
-Для прода задайте `JWT_SIGNING_KEY` и `DJANGO_SECRET_KEY`. Токены хранятся в localStorage (риск XSS — весь
-пользовательский текст в разметке экранируется). Если `makemigrations` покажет изменения в `accounts` —
-выполните его и `migrate`: миграция написана вручную.
-
-## API
-
-- `GET /api/cities/search?q=мос`
-- `POST /api/calculate-route/` — `{origin, destination, stops:[{city,days}], start_date:"YYYY-MM-DD", hour_cost?, transport_modes?, direct_only?}` (коды городов из справочника)
-  `transport_modes` задаёт предпочтения для `your` и `optimal`. Альтернативы сравнивают все виды транспорта (`plane`, `train`, `bus`).
-  При `direct_only: true` во всех вариантах учитываются только прямые перелёты на даты маршрута.
-  В ответе `alternatives` содержит дополнительные маршруты `{kind, route}`, а `meta.overall_kind` указывает на лучший по цене и времени маршрут среди всех видов транспорта.
-- `GET /api/deeplink?mode=plane|train|bus&origin=MOW&destination=LED&date=2026-12-20`
-- `GET /api/health/`
-- `POST /api/auth/register/`, `/api/auth/login/`, `/api/auth/refresh/`, `/api/auth/logout/`
-- `GET|PATCH /api/profile/`, `POST /api/profile/password/`
-- `GET|POST /api/saved-routes/`, `DELETE /api/saved-routes/<id>/`
-- `GET|DELETE /api/history/`, `DELETE /api/history/<id>/` (расчёты залогиненного пользователя пишутся автоматически)
-
-## Что в MVP имитируется
-
-Цены авиа (Travelpayouts), поезда и автобусы (Яндекс.Расписания). Контракты `avia.get_matrix`
-и `ground.get_option(s)` не меняются при подключении реальных API. Время вылета/авиакомпания в
-ответе не приходят (month-matrix отдаёт только цену), поэтому в интерфейсе показаны вид транспорта,
-длительность и ссылка на покупку.
+В режиме `?mock=1` или при отсутствии API приложение рассчитывает маршруты в браузере и хранит демо-профиль, сохранённые маршруты и историю в `localStorage`.
