@@ -12,7 +12,7 @@
 
   const mockOptimal = window.optimal;        // старый расчёт из flights.js
   const mockLegDates = window.legDates;
-  const cache = { key:null, data:null };
+  const cache = { key:null, data:null, error:null };
   const status = { mode: FORCE_MOCK ? 'mock' : 'pending', message: FORCE_MOCK ? 'демо-режим: аккаунт и данные хранятся в браузере' : '' };
 
   const norm = s => String(s||'').toLowerCase().replace(/ё/g,'е').trim();
@@ -253,7 +253,7 @@
     return first === 'Время в перелётах' ? 500 : 150;
   }
   function stateKey(S){
-    return JSON.stringify([S.from, S.finish, S.d1, hourCost(S), S.transport_modes, S.direct_only,
+    return JSON.stringify([S.from, S.finish, S.d1, S.d2, hourCost(S), S.transport_modes, S.direct_only,
       S.stops.filter(s=>s.city).map(s=>[s.city, s.days])]);
   }
   function adaptRoute(r){
@@ -262,17 +262,26 @@
       legs: r.legs.map(l => ({
         from:l.from_name, to:l.to_name, km:l.km, date:l.date,
         price:l.price || 0, mins:l.minutes || 0,
-        mode:l.mode, approx:l.approx, missing:l.price === null,
-        air: l.mode ? MODE_LABEL[l.mode] : 'Нет данных', no:'', dep:'', arr:'',
+        mode:l.mode, approx:l.approx, missing:!l.mode, priceUnknown:!!l.mode && l.price === null,
+        air: l.mode ? MODE_LABEL[l.mode] : 'Нет данных', no:'',
+        flight:l.flight, schedule:l.schedule,
+        dep:(l.flight||l.schedule)?.departure_at?.slice(11,16)||'',
+        arr:(l.flight||l.schedule)?.arrival_at?.slice(11,16)||'',
         plusDay:false, night:false, deeplink:l.deeplink, alternatives:l.alternatives
       })),
-      price: r.total_price, mins: r.total_minutes, complete: r.complete
+      price: r.total_price, mins: r.total_minutes, complete: r.complete,
+      scheduleStatus:r.schedule_status
     };
   }
+  function dateError(S){
+    const start = parseD(S.d1), end = parseD(S.d2);
+    if(!start || !end) return 'Укажите даты старта и финиша в формате ДД.ММ.ГГГГ.';
+    return end < start ? 'Дата финиша должна быть не раньше даты старта.' : null;
+  }
+  const routeError = S => dateError(S) || (cache.key === stateKey(S) ? cache.error : null);
+  const scheduleSuggestions = S => cache.key === stateKey(S) ? cache.data?.meta.schedule_suggestions || [] : [];
   async function calculate(S){
     const stops = S.stops.filter(s=>s.city);
-    const start = parseD(S.d1);
-    if(!start) throw Object.assign(new Error('Укажите дату начала поездки в формате ДД.ММ.ГГГГ'), {business:true});
     const names = [S.from, S.finish, ...stops.map(s=>s.city)];
     const codes = names.map(name=>{
       const city=window.findCity(name);
@@ -280,7 +289,8 @@
       return city.iata;
     });
     const body = {
-      origin:codes[0], destination:codes[1], start_date:toISO(start), hour_cost:hourCost(S),
+      origin:codes[0], destination:codes[1], start_date:toISO(parseD(S.d1)), end_date:toISO(parseD(S.d2)),
+      hour_cost:hourCost(S),
       transport_modes:S.transport_modes, direct_only:S.direct_only,
       stops: stops.map((s,i)=>({city:codes[i+2], days:Math.max(1, s.days|0)}))
     };
@@ -293,23 +303,27 @@
 
   /* Вызывается перед показом экранов, которым нужен расчёт. Никогда не бросает исключение. */
   async function ensure(S){
+    if(dateError(S)) return;
     if(await isLocal()){
       status.mode = 'mock'; status.message = 'демо-режим: аккаунт и данные хранятся в браузере';
       try{ Local.record(S); }catch(e){ console.warn(e); }
       renderBadge(); return;
     }
     const key = stateKey(S);
-    if(cache.key === key && cache.data) return;
+    if(cache.key === key && (cache.data || cache.error)) return;
     try{
       cache.data = await calculate(S);
       cache.key = key;
+      cache.error = null;
       const sources = cache.data.meta.sources;
       status.mode = 'server';
-      status.message = ({
-        mock: 'сервер · имитация цен', travelpayouts: 'сервер · цены Travelpayouts'
-      })[sources.plane] || (sources.ground === 'mock' ? 'сервер · имитация цен поездов и автобусов' : 'сервер');
+      const plane = {mock:'имитация цен перелётов',travelpayouts:'цены Travelpayouts'}[sources.plane];
+      const ground = {mock:'имитация цен поездов и автобусов',yandex:'Яндекс Расписания'}[sources.ground];
+      status.message = ['сервер',plane,ground].filter(Boolean).join(' · ');
     }catch(err){
-      cache.key = cache.data = null;
+      cache.key = key;
+      cache.data = null;
+      cache.error = err.business ? err.message : null;
       if(err.business){ status.mode = 'error'; status.message = err.message; }
       else { status.mode = 'mock'; status.message = 'демо-режим (сервер недоступен)'; }
       console.warn('Расчёт на сервере не удался:', err);
@@ -333,10 +347,16 @@
   };
 
   /* ---- мелкие помощники для разметки ---- */
-  window.legTime = l => l.dep ? `${l.dep} → ${l.arr}${l.plusDay?' +1':''}` : '';
-  window.legHint = l => (l.mode && l.mode !== 'plane' ? ' · ориентировочно' : '') + (l.approx ? ' · цена на соседнюю дату' : '');
+  window.legTime = l => {
+    if(!l.arr) return l.dep||'';
+    const arrivalDay=(l.flight||l.schedule)?.arrival_at?.slice(0,10);
+    const nextDay=arrivalDay&&arrivalDay!==l.date?` · ${arrivalDay.split('-').reverse().join('.')}`:(l.plusDay?' +1':'');
+    return `${l.dep} → ${l.arr}${nextDay}`;
+  };
+  window.legHint = l => l.mode === 'plane' && l.approx ? ' · цена на соседнюю дату'
+    : l.mode && l.mode !== 'plane' && !l.schedule ? ' · ориентировочно' : '';
   window.buyLink = (l, kind, i) => l.deeplink
-    ? `<a class="buylink" href="${l.deeplink}" target="_blank" rel="noopener">${l.mode==='plane'?'Купить на Aviasales':'Смотреть на Яндекс.Расписаниях'}</a>`
+    ? `<a class="buylink" href="${esc(l.deeplink)}" target="_blank" rel="noopener">${l.mode==='plane'?'Купить на Aviasales':'Смотреть на Яндекс.Расписаниях'}</a>`
     : `<a class="buylink" href="Оплата.html?r=${kind}&leg=${i}">Купить билет</a>`;
 
   /* ---- индикатор источника данных ---- */
@@ -349,12 +369,12 @@
     const bad = status.mode === 'error', demo = status.mode === 'mock';
     el.style.background = bad ? '#f4e7df' : demo ? '#efeeea' : '#e7efe6';
     el.style.color = bad ? '#8a4a2c' : demo ? '#4a4844' : '#3d6b49';
-    el.textContent = bad ? 'Расчёт не выполнен: ' + status.message + ' — показан демо-пример' : 'Источник: ' + status.message;
+    el.textContent = bad ? 'Расчёт не выполнен: ' + status.message : 'Источник: ' + status.message;
     el.style.display = status.message ? 'block' : 'none';
   }
 
   serverUp().then(up => { if(!up){ status.mode = 'mock'; status.message = 'демо-режим: аккаунт и данные хранятся в браузере'; renderBadge(); } });
   window.Auth = Auth;
-  window.API = { ensure, status, renderBadge, request,
+  window.API = { ensure, routeError, scheduleSuggestions, status, renderBadge, request,
     needsCalc: route => ['home','results','payment','mobile'].includes(route) };
 })();

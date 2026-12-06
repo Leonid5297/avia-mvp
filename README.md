@@ -6,38 +6,54 @@
 
 ## Архитектура
 
-Фронтенд на HTML, CSS и JavaScript использует Leaflet для карты и обращается к API по относительным путям `/api/`. При развёртывании nginx раздаёт фронтенд и проксирует HTTP и WebSocket в Django ASGI. Бэкенд представляет собой модульный монолит на Django и Django REST Framework. Приложения взаимодействуют через `services.py`.
+### HTTP и расчёт маршрутов
+
+При открытии сайта nginx отдаёт `index.html` и файлы из `frontend/`. JavaScript выполняется в браузере и отправляет запросы на тот же домен. Запросы к `/api/` и подключения к `/ws/` nginx передаёт в Django ASGI. Пути API сопоставляются с обработчиками в Django через [`config/urls.py`](backend/config/urls.py).
+
+Маршруты рассчитывает модульный монолит на Django и Django REST Framework. `routing` получает справочные данные и варианты перевозок через `services.py` приложений `reference`, `avia` и `ground`, затем возвращает результат в JSON. Браузер отображает маршрут на карте Leaflet.
 
 ```mermaid
 flowchart LR
-    UI["Браузер · JavaScript и Leaflet"] --> Nginx["nginx"]
-    Nginx --> API["Django ASGI"]
-    API --> Routing["routing"]
-    API --> Reference["reference"]
-    API --> Accounts["accounts"]
-    Routing --> Reference
-    Routing --> Avia["avia"]
-    Routing --> Ground["ground"]
-    Reference --> DB[("SQLite / PostgreSQL")]
-    Accounts --> DB
-    Avia --> DB
-    Avia --> TP["Travelpayouts"]
-    Avia --> Redis[("Redis")]
-    Beat["Celery Beat"] --> Redis
+    Browser["Браузер"] <-->|"HTTP и WebSocket"| Nginx["nginx"]
+    Nginx -->|"Читает файлы"| Frontend["frontend/"]
+    Nginx <-->|"/api/ и /ws/"| Django["Django ASGI"]
+    Django --> DB[("SQLite / PostgreSQL")]
+    Django -->|"Цены перелётов"| Flights["Travelpayouts"]
+    Django -->|"Наземное расписание"| Ground["Яндекс Расписания"]
+    Django -->|"Кэш, блокировки и задачи"| Redis[("Redis")]
+    Beat["Celery Beat"] -->|"Задачи по расписанию"| Redis
     Redis --> Worker["Celery worker"]
-    Worker --> Avia
+    Worker --> Flights
+    Worker -->|"Обновление авиакэша"| DB
 ```
 
 | Компонент | Назначение |
 | --- | --- |
-| [`routing`](backend/routing) | Сравнивает порядок пользователя с оптимальным, подбирает транспорт и формирует альтернативы. |
-| [`reference`](backend/reference) | Хранит справочник городов, обслуживает поиск и формирует ссылки на билеты. |
-| [`avia`](backend/avia) | Получает цены перелётов из Travelpayouts и хранит кэш в базе. При отсутствии данных запрашивает цены во время расчёта. Устаревшие цены отдаёт из кэша и ставит обновление в очередь. |
-| [`ground`](backend/ground) | Оценивает стоимость и длительность поездок на поездах и автобусах по демоданным. |
-| [`accounts`](backend/accounts) | Регистрация, вход по JWT, профиль, сохранённые маршруты и история. |
-| Redis и Celery | Redis хранит очередь и блокировки от повторных запросов. Воркер обновляет авиакэш, а Celery Beat планирует прогрев популярных направлений и очистку прошлых дат. |
+| [`routing`](backend/apps/routing) | Сравнивает порядок пользователя с оптимальным, подбирает транспорт и формирует альтернативы. |
+| [`reference`](backend/apps/reference) | Хранит справочник городов, обслуживает поиск и формирует ссылки на билеты. |
+| [`avia`](backend/apps/avia) | Получает цены перелётов из Travelpayouts и хранит кэш в базе. При отсутствии данных запрашивает цены во время расчёта. Устаревшие цены отдаёт из кэша и ставит обновление в очередь. |
+| [`ground`](backend/apps/ground) | Получает расписание и доступные цены прямых поездов и автобусов из Яндекс Расписаний. В деморежиме оценивает цену и длительность. |
+| [`accounts`](backend/apps/accounts) | Регистрация, вход по JWT, профиль, сохранённые маршруты и история. |
+| Redis и Celery | Redis хранит кэш наземного расписания, блокировки авиазапросов и очередь Celery. Воркер обновляет авиакэш, а Celery Beat планирует прогрев популярных направлений и очистку прошлых дат. |
 
-Алгоритм Хелда–Карпа ищет оптимальный порядок остановок при заданных старте и финише. Дата каждого участка зависит от суммарного числа дней в уже посещённых городах. Критерий оптимизации — `цена + часы в пути × стоимость часа`. Данные для расчёта подготавливаются до запуска алгоритма.
+Алгоритм Хелда–Карпа ищет оптимальный порядок остановок. При заданной дате финиша состояние поиска учитывает также дату следующего выезда. Выезд из промежуточного города назначается на местную дату прибытия плюс заданное число дней. Маршрут должен завершиться к концу даты финиша по местному времени. Критерий оптимизации — `цена + часы в пути × стоимость часа`.
+
+### Чат с ИИ
+
+Браузер получает сессию через `GET /api/chat/session/` и открывает `/ws/chat/<id>/`. Django Channels принимает сообщения, сохраняет историю и состояние задач в базе и публикует задания в RabbitMQ.
+
+```mermaid
+flowchart LR
+    Django["Django Channels"] -->|"История и статусы задач"| DB[("База Django")]
+    Django -->|"Публикация задач"| Queue["RabbitMQ"]
+    Queue -->|"Очередь ai.tasks"| Worker["AI-воркер FastAPI"]
+    Worker <-->|"Responses API"| OpenAI["OpenAI"]
+    Worker -->|"Внутренние HTTP-запросы"| Django
+    Worker -->|"Фрагменты и результат"| Redis[("Redis чата")]
+    Redis -->|"События для WebSocket"| Django
+```
+
+Воркер вызывает Django напрямую для поиска городов, расчёта маршрута и изменения статуса задачи. Фрагменты ответа и итоговое событие идут через Redis в Django Channels, а оттуда по открытому WebSocket в браузер. В деморежиме воркер формирует ответы по сценариям из [`ai_service/demo.py`](ai_service/demo.py).
 
 ## Локальный запуск
 
@@ -72,9 +88,9 @@ python manage.py runserver
 
 Django обслуживает сайт и API с одного адреса. [Открыть локальное приложение](http://127.0.0.1:8000/).
 
-- По умолчанию используется SQLite. Для PostgreSQL задайте `POSTGRES_DB` и параметры подключения из [шаблона `.env.example`](backend/.env.example).
-- Шаблон `.env` включает демоданные для всех видов транспорта. Для реальных цен на перелёты задайте `TRAVELPAYOUTS_MOCK=0` и `TRAVELPAYOUTS_TOKEN`. Наземные цены остаются демонстрационными при `GROUND_MOCK=1`.
-- Для фонового обновления цен установите зависимости брокера командой `python -m pip install "celery[redis]>=5.4,<6"` и запустите Redis по адресу `REDIS_URL`. В отдельных терминалах с активированным окружением выполните `python -m celery -A config worker --pool=solo` и `python -m celery -A config beat` из `backend/`.
+- SQLite по умолчанию использует `backend/databases/db.sqlite3`. Для существующих установок поддерживается путь `backend/db.sqlite3`, пока файл лежит в корне `backend/`. Для PostgreSQL задайте `POSTGRES_DB` и параметры подключения из [шаблона `.env.example`](backend/.env.example).
+- Шаблон `.env` включает демоданные для всех видов транспорта. Для реальных цен на перелёты задайте `TRAVELPAYOUTS_MOCK=0` и `TRAVELPAYOUTS_TOKEN`. Для наземного расписания задайте `GROUND_MOCK=0` и `YANDEX_RASP_API_KEY`.
+- Для фонового обновления цен запустите Redis по адресу `REDIS_URL`. В отдельных терминалах с активированным окружением выполните `python -m celery -A config worker --pool=solo` и `python -m celery -A config beat` из `backend/`.
 - Тесты запускаются командой `python manage.py test` из `backend/`.
 
 ## Контракт API
@@ -89,8 +105,36 @@ Django обслуживает сайт и API с одного адреса. [О�
 | `GET /api/profile/`, `PATCH /api/profile/`, `POST /api/profile/password/` | Профиль и смена пароля |
 | `GET /api/saved-routes/`, `POST /api/saved-routes/`, `DELETE /api/saved-routes/<id>/` | Сохранённые маршруты |
 | `GET /api/history/`, `DELETE /api/history/`, `DELETE /api/history/<id>/` | История расчётов |
+| `GET /api/chat/session/` | Сессия чата и доступность подключения |
+| `WS /ws/chat/<id>/` | Сообщения и потоковые ответы ассистента |
 
-Расчёт принимает `origin`, `destination`, `stops` (список объектов с `city` и `days`) и `start_date` в формате `YYYY-MM-DD`. Дополнительно можно передать `hour_cost`, `transport_modes` и `direct_only`. Ответ содержит исходный маршрут (`your`), оптимальный (`optimal`), экономию (`saving`) и доступные альтернативы (`alternatives`).
+Расчёт принимает `origin`, `destination`, `stops` (список объектов с `city` и `days`) и `start_date` в формате `YYYY-MM-DD`. Сайт также передаёт `end_date` в том же формате для расчёта по расписанию. Дополнительно можно передать `hour_cost`, `transport_modes` и `direct_only`. Ответ содержит исходный маршрут (`your`), оптимальный (`optimal`), экономию (`saving`) и доступные альтернативы (`alternatives`). При расчёте по расписанию маршрут содержит `schedule_status` и фактическую `arrival_date`, если нашлась подходящая цепочка рейсов.
+
+## Локальный запуск чата
+
+Поднимите RabbitMQ и Redis для чата. Compose публикует RabbitMQ на `127.0.0.1:5672`, Redis чата на `127.0.0.1:6380`. Redis для цен и Celery по умолчанию использует `127.0.0.1:6379`. Команды, кроме отмеченных, запускаются из корня репозитория в активированном виртуальном окружении.
+
+```sh
+docker compose -f compose.chat.yml up -d --wait
+python -m pip install -r backend/requirements.txt -r ai_service/requirements.txt
+```
+
+Заполните `AI_RABBITMQ_URL`, `AI_REDIS_URL` и `AI_INTERNAL_TOKEN` в `backend/.env`. Скопируйте [шаблон воркера](ai_service/.env.example) в `ai_service/.env` и укажите те же значения. Для локального RabbitMQ из Compose используйте `amqp://aviaroutes:aviaroutes-dev@127.0.0.1:5672/`, для Redis — `redis://127.0.0.1:6380/0`. Внутренний токен можно сгенерировать командой `python -c "import secrets; print(secrets.token_urlsafe(32))"`.
+
+Для сценарных ответов задайте `AI_CHAT_DEMO=1` в `ai_service/.env`. Для работы с OpenAI задайте `AI_CHAT_DEMO=0` и добавьте `OPENAI_API_KEY` в тот же файл. Модель по умолчанию — `gpt-5.4-mini`. После изменения настроек перезапустите воркер. [Ключи OpenAI API](https://platform.openai.com/api-keys)
+
+Запустите Django через ASGI из каталога `backend/`.
+
+```sh
+python manage.py migrate
+python -m uvicorn config.asgi:application --host 127.0.0.1 --port 8000 --ws-max-size 16384
+```
+
+В отдельном терминале из корня репозитория запустите воркер.
+
+```sh
+python -m uvicorn ai_service.main:app --host 127.0.0.1 --port 8001
+```
 
 ## Развёртывание с nginx
 
@@ -99,7 +143,6 @@ Django обслуживает сайт и API с одного адреса. [О�
 После установки зависимостей и миграций по инструкции локального запуска запустите Django через ASGI из `backend/`.
 
 ```sh
-python -m pip install "uvicorn[standard]>=0.34,<1"
 python -m uvicorn config.asgi:application --host 127.0.0.1 --port 8000 --ws-max-size 16384
 ```
 
@@ -118,4 +161,4 @@ sudo nginx -t && sudo systemctl reload-or-restart nginx
 
 При пуше в `main` публикуется `frontend/`, если в настройках GitHub Pages выбран источник **GitHub Actions**. [Конфигурация публикации](.github/workflows/pages.yml).
 
-В режиме `?mock=1` или при отсутствии API приложение рассчитывает маршруты в браузере и хранит демо-профиль, сохранённые маршруты и историю в `localStorage`.
+В режиме `?mock=1` или при отсутствии API приложение рассчитывает маршруты в браузере и хранит демо-профиль, сохранённые маршруты и историю в `localStorage`. Для демонстрации чата откройте локальный сайт после [запуска Django ASGI и воркера](#локальный-запуск-чата).

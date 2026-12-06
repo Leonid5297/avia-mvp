@@ -208,7 +208,7 @@
   function openState(st,kind){
     const S = Object.assign(loadState(), {
       from: st.from, finish: st.finish, stops: st.stops.map(s => ({ city: s.city, days: s.days })),
-      d1: st.d1, d2: st.d2, daysAuto: false,
+      d1: st.d1, d2: st.d2, daysAuto: false, finishDateOverride: true,
       transport_modes: st.transport_modes ?? TRANSPORT_MODES, direct_only: st.direct_only ?? false });
     saveState(S);
     navigateWithLoader('results', kind ? {r:kind} : {});

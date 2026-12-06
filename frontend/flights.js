@@ -112,11 +112,15 @@ const ROUTE_LABELS = {
   overall:{title:'Оптимальный среди всех видов транспорта',subtitle:'Баланс цены и времени в дороге'},
   cheap:{title:'Самый дешёвый маршрут',subtitle:'Минимальная стоимость среди всех видов транспорта'},
   fast:{title:'Самый быстрый',subtitle:'Минимальное время в пути'},
+  train:{title:'Вариант с поездом',subtitle:'По данным Яндекс Расписаний'},
+  bus:{title:'Вариант с автобусом',subtitle:'По данным Яндекс Расписаний'},
+  schedule:{title:'Маршрут по расписанию',subtitle:'Цены на часть билетов уточняются'},
   other:{title:'Другой вариант',subtitle:'Те же города, другая последовательность или транспорт'}
 };
 
 function routeSignature(r){
-  return JSON.stringify(r.legs.map(l=>[l.from,l.to,l.mode,l.date]));
+  return JSON.stringify(r.legs.map(l=>[l.from,l.to,l.mode,l.date,
+    (l.flight||l.schedule)?.departure_at,(l.flight||l.schedule)?.arrival_at]));
 }
 
 function demoAlternative(S, yours, opt){
@@ -192,32 +196,40 @@ const DEFAULT_STATE = {
 /* дни в городах поровну по датам поездки; остаток — первым городам */
 function tripDays(S){
   const a=parseD(S.d1), b=parseD(S.d2);
-  if(!a||!b) return null;
-  return Math.max(1,Math.round((b-a)/864e5));
+  if(!a||!b||b<a) return null;
+  return Math.round((b-a)/864e5);
 }
 function distributeDays(S){
-  const total=tripDays(S), n=S.stops.filter(s=>s.city).length;
-  if(!total||!n) return S;
-  const base=Math.max(1,Math.floor(total/n)), rest=Math.max(0,total-base*n);
-  let k=0;
-  S.stops.forEach(s=>{ if(!s.city) return; s.days=base+(k<rest?1:0); k++; });
+  const duration=tripDays(S), stops=S.stops.filter(s=>s.city);
+  if(duration===null||!stops.length) return S;
+  const total=Math.max(duration,stops.length);
+  if(total!==duration) S.d2=fmtD(addDays(parseD(S.d1),total));
+  const base=Math.floor(total/stops.length), rest=total%stops.length;
+  stops.forEach((stop,i)=>{ stop.days=base+(i<rest?1:0); });
   return S;
 }
 function totalStayDays(S){
   return S.stops.reduce((total,{city,days})=>city?total+days:total,0);
 }
+function syncStayDays(S){
+  if(S.daysAuto!==false) return distributeDays(S);
+  const start=parseD(S.d1), days=totalStayDays(S);
+  if(start&&days&&!S.finishDateOverride) S.d2=fmtD(addDays(start,days));
+  return S;
+}
+function setTripDate(S,key,value){
+  S[key]=value;
+  if(key==='d2'&&S.daysAuto===false) S.finishDateOverride=true;
+  syncStayDays(S);
+}
 function changeStopDays(S,stop,delta){
+  if(!stop.city) return;
   const previousDays=stop.days;
   stop.days=Math.max(1,stop.days+delta);
-  const change=stop.days-previousDays;
-  if(!change) return;
+  if(stop.days===previousDays) return;
   S.daysAuto=false;
-  if(!stop.city) return;
-  const start=parseD(S.d1), finish=parseD(S.d2);
-  if(!start||!finish) return;
-  const requiredFinish=addDays(start,totalStayDays(S));
-  const adjustedFinish=change<0?addDays(finish,change):finish;
-  S.d2=fmtD(requiredFinish>adjustedFinish?requiredFinish:adjustedFinish);
+  S.finishDateOverride=false;
+  syncStayDays(S);
 }
 const KEY='aviaroute.search.v1';
 function loadState(){
@@ -237,7 +249,7 @@ function loadState(){
     const len=b&&b>a? Math.round((b-a)/864e5) : 16, start=addDays(today,14);
     S.d1=fmtD(start); S.d2=fmtD(addDays(start,len));
   }
-  return S;
+  return syncStayDays(S);
 }
 function saveState(S){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
 function legDates(r,S){

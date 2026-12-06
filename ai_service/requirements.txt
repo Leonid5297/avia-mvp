@@ -1,0 +1,7 @@
+aio-pika>=9.5,<10
+channels-redis>=4.2,<5
+fastapi>=0.115,<1
+httpx>=0.28,<1
+openai>=2,<3
+python-dotenv>=1,<2
+uvicorn[standard]>=0.34,<1

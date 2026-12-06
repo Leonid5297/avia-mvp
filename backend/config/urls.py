@@ -12,9 +12,10 @@ def health(request):
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/health/", health),
-    path("api/", include("reference.urls")),
-    path("api/", include("routing.urls")),
-    path("api/", include("accounts.urls")),
+    path("api/", include("apps.reference.urls")),
+    path("api/", include("apps.routing.urls")),
+    path("api/", include("apps.accounts.urls")),
+    path("api/chat/", include("apps.chat.urls")),
 ]
 
 # Для локального запуска без nginx: фронтенд из ../frontend по тому же origin.

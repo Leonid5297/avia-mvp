@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/leaflet/leaflet.css">
+<link rel="stylesheet" href="chat.css">
 <script src="assets/leaflet/leaflet.js"></script>
 <script src="assets/russia.js"></script>
 <style>
@@ -178,6 +179,9 @@ footer.foot{border-top:1px solid var(--line);margin-top:40px}
 .transport-options label{display:flex;align-items:center;gap:5px;min-height:32px;color:var(--ink-2);font-size:13px;cursor:pointer;white-space:nowrap}
 .transport-options input{width:16px;height:16px;margin:0;accent-color:var(--ink)}
 .go-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+.btn.quick-search{margin-left:auto;background:#ebe4d9;color:var(--ink);border:1px solid #dcd0c1}
+.btn.quick-search:hover{background:#e1d5c6;color:var(--ink)}
+.quick-search svg{width:16px;height:16px;flex:none}
 
 .hrail{position:relative;height:100%;min-height:560px;max-height:760px;overflow:hidden;min-width:0;
   mask-image:linear-gradient(180deg,transparent,#000 7%,#000 93%,transparent);
@@ -220,7 +224,7 @@ footer.foot{border-top:1px solid var(--line);margin-top:40px}
 }
 @media (max-width:700px){
   .hero{gap:16px}
-  .hero .newpill,.hero .three,.hero .lede,.hero .hrail,.desktop-hero-title,.hero .bar,.go-row,#how{display:none}
+  .hero .newpill,.hero .three,.hero .lede,.hero .hrail,.desktop-hero-title,.hero .bar,.go-row #go,#how{display:none}
   .mobile-hero-title{display:inline}
   .hero h1{margin-bottom:14px}
   .search{display:grid;gap:12px;padding:0;border:0;background:none;box-shadow:none}
@@ -232,6 +236,7 @@ footer.foot{border-top:1px solid var(--line);margin-top:40px}
   .search-stop button{min-height:44px}
   .search .opts{margin-top:0}
   .search #daysnote{margin:0;padding:0 4px}
+  .go-row{margin-top:0}
   .three{grid-template-columns:minmax(0,1fr)}
   .three .soft{display:flex;align-items:baseline;gap:12px;padding:14px 16px}
   .three b{margin:0;font-size:26px;flex:0 0 auto}
@@ -398,7 +403,7 @@ body{display:flex;flex-direction:column;min-height:100%}
 .save{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--ink);color:#fff;border-radius:16px;padding:20px 22px;margin-bottom:18px}
 .save .t{font-family:"Cormorant Garamond",Georgia,serif;font-size:26px;line-height:1.1}
 .save .big{margin-left:auto;font-family:"Cormorant Garamond",Georgia,serif;font-size:40px;line-height:1;white-space:nowrap}
-.result-carousel{max-width:940px;margin-inline:auto}
+.result-carousel{max-width:780px;margin-inline:auto}
 .result-rail{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;gap:10px;margin-bottom:14px}
 .result-arrow{display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:var(--card);font-size:24px;line-height:1;box-shadow:0 1px 3px rgba(27,26,24,.08)}
 .result-arrow:not(:disabled):hover{background:var(--card-2)}
@@ -414,36 +419,80 @@ body{display:flex;flex-direction:column;min-height:100%}
 .result-grid .blk{min-width:0;scroll-snap-align:start}
 #result-pay[hidden]{display:none}
 .blk{overflow:hidden;display:flex;flex-direction:column}
-.legs{flex:1 1 auto}
 .blk-h{padding:18px 20px;border-bottom:1px solid var(--line-2);display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .blk-h .t{font-family:"Cormorant Garamond",Georgia,serif;font-size:24px;line-height:1.15}
 .blk-h .m{font-size:13px;color:var(--muted);margin-top:2px}
 .blk.best{border-color:var(--ink)}
-.legs{padding:8px 14px 18px;flex:1 1 auto}
-.city{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:9px}
-.city .n{width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:var(--card-2);color:var(--ink);font-size:11.5px;font-weight:700;display:grid;place-items:center}
-.city.edge .n{background:var(--ink);color:#fff}
-.city .nm{font-weight:700;font-size:14.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.city .d{font-size:12px;color:var(--muted);margin-left:auto;white-space:nowrap}
-.leg{margin:2px 0 2px 19px;border-left:1px solid var(--line);padding:10px 0 10px 16px;position:relative}
-.leg::before{content:"";position:absolute;left:-4px;top:50%;width:7px;height:7px;border-radius:50%;background:var(--line);transform:translateY(-50%)}
-.leg-1{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.leg-1 .air{font-weight:700;font-size:13.5px}
-.leg-1 .no{font-size:11.5px;color:var(--muted)}
-.leg-1 .price{margin-left:auto;font-weight:700;font-size:15px;white-space:nowrap}
-.leg-2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:5px}
-.leg-3{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.legs{padding:16px 16px 18px;flex:1 1 auto}
+.journey-card{padding:15px 16px 13px;border-radius:16px;background:var(--card-2)}
+.journey-head,.journey-footer{display:flex;align-items:center;flex-wrap:wrap;gap:7px 10px}
+.journey-mode{font-weight:800}
+.journey-symbol{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--card);color:var(--ink-2)}
+.journey-icon{width:18px;height:18px;flex:none}
+.journey-head .price{margin-left:auto;font-size:17px;font-weight:800;white-space:nowrap}
+.journey-head .price-unknown{font-size:12px;font-weight:600;color:var(--muted)}
+.journey-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:var(--warn-soft);color:var(--warn);font-size:11.5px;font-weight:800}
+.journey-badge .journey-icon{width:13px;height:13px}
+.journey-row{margin-top:14px;display:grid;grid-template-columns:minmax(88px,1fr) minmax(108px,2.7fr) minmax(88px,1fr);align-items:center;gap:8px 12px}
+.journey-point{display:grid;gap:2px;min-width:0}
+.journey-point.is-arrival{text-align:right}
+.journey-time{font-size:clamp(23px,4.2vw,29px);font-weight:800;line-height:1.04;letter-spacing:-.03em;white-space:nowrap}
+.journey-time sup{margin-left:3px;color:var(--warn);font-size:11px;letter-spacing:0}
+.journey-city{display:flex;align-items:baseline;gap:5px;font-weight:800;line-height:1.18;overflow-wrap:anywhere}
+.is-arrival .journey-city{justify-content:flex-end}
+.journey-number{display:inline-grid;place-items:center;flex:none;min-width:18px;height:18px;padding:0 3px;border-radius:50%;background:var(--card);color:var(--ink);font-size:11px;font-weight:800;font-variant-numeric:tabular-nums}
+.journey-date,.journey-duration{font-size:12.5px;color:var(--muted);line-height:1.35}
+.journey-station,.journey-service{font-size:11.5px;color:var(--muted);line-height:1.3;overflow-wrap:anywhere}
+.journey-duration{text-align:center}
+.journey-track{display:flex;align-items:center;gap:3px;color:var(--ink-2)}
+.journey-track i{flex:1 1 0;min-width:0;border-top:2px dotted #b1ada3}
+.journey-dot{display:grid;place-items:center;flex:none;width:clamp(24px,6vw,36px);height:34px;padding:0;border-radius:50%}
+.journey-dot::after,.transfer-list summary::before{content:"";box-sizing:border-box;width:10px;height:10px;border:2px solid currentColor;border-radius:50%}
+.journey-dot:hover,.journey-dot[aria-expanded="true"]{color:var(--warn);background:var(--warn-soft)}
+.journey-dot[aria-expanded="true"]::after{background:currentColor}
+.journey-dot:focus-visible,.transfer-list summary:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+.journey-codes{display:flex;justify-content:space-between;font-size:11.5px;line-height:1;font-weight:800;letter-spacing:.04em}
+.journey-codes,.transfer-code{color:#1d55d0}
+.transfer-list{margin-top:13px;padding:10px 12px;border-radius:12px;background:var(--card)}
+.transfer-title{display:flex;align-items:center;gap:6px;color:var(--warn);font-size:13px;font-weight:800;margin-bottom:3px}
+.transfer-title .journey-icon{width:14px;height:14px}
+.transfer-list ol{list-style:none;padding:0;margin:0}
+.transfer-list details{scroll-margin-bottom:130px}
+.transfer-list summary{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;padding:6px 0;cursor:pointer;font-size:13px}
+.transfer-list summary::-webkit-details-marker{display:none}
+.transfer-list details[open] summary::before{background:currentColor;color:var(--warn)}
+.transfer-code{font-size:11.5px;font-weight:800;letter-spacing:.035em;white-space:nowrap}
+.transfer-change{font-size:11.5px;color:var(--muted)}
+.transfer-airports{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;padding:8px 0 8px 18px;border-top:1px solid var(--line);font-size:12px}
+.transfer-airports span{display:block;color:var(--muted)}
+.journey-footer{margin-top:12px;padding-top:9px;border-top:1px solid var(--line);justify-content:space-between}
+.journey-footer a[target="_blank"]::after{content:" ↗"}
+.journey-footer>.muted{margin-left:auto;text-align:right}
+.journey-stop{position:relative;display:grid;gap:2px;margin-left:28px;padding:13px 0 13px 26px;border-left:2px dotted #c4c0b6}
+.journey-stop-icon{position:absolute;left:-14px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;box-shadow:0 0 0 4px var(--card)}
+.journey-stop-icon{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.journey-stop-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px}
+.journey-stop-title span,.journey-stop-times,.journey-note{color:var(--muted);font-size:12px}
+.journey-note{margin:10px 4px 0}
+.journey-note .buylink{font-size:inherit}
+.journey-unavailable{display:flex;gap:6px;flex-wrap:wrap;margin:5px 0;font-size:13px}
+.journey-unavailable > span+span::before{content:"→";margin-right:6px;color:var(--muted)}
 .buylink{font-size:12.5px;font-weight:700;border-bottom:1px solid var(--line);padding-bottom:1px}
 .buylink:hover{border-color:var(--ink)}
 .night{background:var(--card-2);border-radius:5px;padding:1px 6px;font-weight:600;color:var(--ink-2)}
 .total{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 20px;border-top:1px solid var(--line-2);background:var(--card-2)}
 .total .v{font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;line-height:1}
 .total .btn{margin-left:auto}
-.note{font-size:12.5px;color:var(--muted);margin-top:22px;max-width:60em}
+.schedule-message{margin:8px 8px 0;padding:12px;border-radius:9px;background:var(--card-2);font-size:13px}
+.schedule-suggestions{display:grid;gap:8px;margin:12px 8px 0}
+.schedule-suggestion{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;text-align:left}
+.schedule-suggestion:hover{background:var(--card-2)}
+.schedule-suggestion:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.schedule-suggestion small{display:block;color:var(--muted);font-size:12px}
+.schedule-suggestion>span:last-child{flex:none}
 @media (max-width:1080px){
   .blk-h{padding:16px}
-  .legs{padding:6px 12px 14px}
-  .city .nm{font-size:14px}
+  .legs{padding:12px}
 }
 @media (max-width:860px){
   .head .side{margin-left:0;width:100%}
@@ -454,17 +503,26 @@ body{display:flex;flex-direction:column;min-height:100%}
   .save .big{font-size:30px;margin-left:0}
   .total{position:sticky;bottom:0}
   .total .btn{margin-left:0;width:100%}
-  .leg-1 .price{margin-left:0}
   .head .side .btn{min-height:44px;white-space:normal;text-align:center}
-  .city .nm{white-space:normal;overflow-wrap:anywhere}
   .result-rail{gap:5px;margin-bottom:10px}
   .result-switch button{padding-inline:9px}
   .summary{gap:6px}
   .summary .pill{font-size:11.5px}
   .blk-h .t{font-size:21px}
   .blk{border-radius:14px}
-  .legs .leg{padding-top:8px;padding-bottom:8px}
-  .city .d{font-size:11.5px}
+}
+@media (max-width:560px){
+  .legs{padding:10px}
+  .journey-card{padding:12px}
+  .journey-row{grid-template-columns:minmax(89px,1fr) minmax(96px,2.7fr) minmax(89px,1fr);column-gap:5px}
+  .journey-city{font-size:13px}
+  .journey-date,.journey-duration{font-size:11.5px}
+  .journey-stop{margin-left:22px;padding-left:20px}
+  .journey-track .journey-icon{width:15px;height:15px}
+}
+@media (max-width:375px){
+  .journey-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .journey-middle{grid-column:1/-1;grid-row:2}
 }
 
 /* ============ страница: Оплата ============ */
@@ -821,7 +879,15 @@ body{background:#eceae4}
       </div>
       <p class="sm muted" id="daysnote"></p>
       <div class="go-row">
-        <button class="btn lg" id="go">Далее к настройкам маршрута</button>
+        <button class="btn lg" type="button" id="go">Далее к настройкам маршрута</button>
+        <button class="btn lg quick-search" type="button" id="quick-search">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 1.82 3.16.77 1.33 1.6-.43 5.31-1.42 4.35-1.16L21 11.49c.81-.23 1.28-1.05 1.07-1.85z"/>
+          </svg>
+          Быстрый поиск с ИИ
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+        </button>
       </div>
     </div>
 
@@ -1068,9 +1134,10 @@ body{background:#eceae4}
 </template>
 
 <script src="cities.js?v=2"></script>
-<script src="flights.js?v=4"></script>
-<script src="api.js?v=4"></script>
-<script src="auth.js?v=4"></script>
+<script src="flights.js?v=7"></script>
+<script src="api.js?v=10"></script>
+<script src="auth.js?v=5"></script>
+<script src="chat.js"></script>
 <script>
 function readCityInput(input){
   const value=input.value.trim();
@@ -1128,7 +1195,7 @@ function bindDateFields(root,onChange){
       onChange(key,value);
     };
     const step=delta=>{
-      const next=fmtD(addDays(lastDate,delta));
+      const next=fmtD(addDays(parseD(input.value)||lastDate,delta));
       if(parseD(next)) update(next);
     };
     input.oninput=()=>update(maskDate(input.value));
@@ -1146,6 +1213,8 @@ function bindDateFields(root,onChange){
 /* ===================== Главная ===================== */
 function initMain(){
   const S=loadState();
+  S.daysAuto=true;
+  S.finishDateOverride=false;
   const zone=document.getElementById('chipzone');
   const mobileSearch=document.getElementById('mobile-search');
   const mobileStops=document.getElementById('mobile-stops');
@@ -1158,11 +1227,10 @@ function initMain(){
     .map(([c,src])=>`<div class="ph"><img src="${src}" alt="${c}" loading="lazy" decoding="async"><div class="phototag">${c}</div></div>`).join('');
 
   function note(){
+    distributeDays(S);
     const t=tripDays(S), n=S.stops.filter(s=>s.city).length;
     const el=document.getElementById('daysnote');
     if(!t||!n){ el.textContent=''; return; }
-    if(S.daysAuto===false){ el.textContent='Дни по городам заданы вручную.'; return; }
-    distributeDays(S);
     const d=S.stops.filter(s=>s.city).map(s=>s.days);
     const lo=Math.min(...d), hi=Math.max(...d);
     const span=lo===hi? `по ${lo} дн.` : `по ${lo}–${hi} дн.`;
@@ -1269,6 +1337,8 @@ function initMain(){
   }
   function updateSummary(){
     note();
+    const finish=dates.querySelector('[data-k="d2"]');
+    if(finish.value!==S.d2) finish.value=S.d2;
     mbar();
   }
   function draw(){
@@ -1291,12 +1361,15 @@ function initMain(){
     updateSummary();
     saveState(S);
   });
-  document.getElementById('go').onclick=()=>{
+  function submit(route,params){
     const fields=mobileSearch.getClientRects().length?mobileSearch:zone;
     if(!cityFieldsValid(fields)||cities.length<2) return;
-    navigateWithLoader('home');
-  };
-  document.getElementById('go-m').onclick=()=>document.getElementById('go').click();
+    saveState(S);
+    navigateWithLoader(route,params);
+  }
+  document.getElementById('go').onclick=()=>submit('home');
+  document.getElementById('go-m').onclick=()=>submit('home');
+  document.getElementById('quick-search').onclick=()=>navigate('ai');
   document.body.classList.add('has-mbar');
   function mbar(){
     const n=orderOf(S).length;
@@ -1309,7 +1382,6 @@ function initMain(){
 /* ===================== Карта маршрута ===================== */
 function initHome(){
   const S=loadState();
-  if(S.daysAuto!==false) distributeDays(S);
   const mapElement=document.getElementById('map');
   const mapWrap=mapElement.parentElement;
   const mapHint=mapWrap.querySelector('.maphint');
@@ -1387,13 +1459,13 @@ function initHome(){
     for(const key of ['from','finish']) bindCityInput($(key),name=>{ S[key]=name; drawMap(); });
     $('stops').querySelectorAll('.c-city').forEach((input,i)=>bindCityInput(input,name=>{
       S.stops[i].city=name;
-      if(S.daysAuto!==false) distributeDays(S);
+      syncStayDays(S);
       drawMap();
     }));
     $('stops').onclick=e=>{
       const st=e.target.closest('.stop'); if(!st) return; const i=+st.dataset.i;
       if(e.target.dataset.d){ changeStopDays(S,S.stops[i],Number(e.target.dataset.d)); render(); }
-      else if(e.target.classList.contains('del')){ S.stops.splice(i,1); if(S.daysAuto!==false) distributeDays(S); render(); }
+      else if(e.target.classList.contains('del')){ S.stops.splice(i,1); syncStayDays(S); render(); }
       else if(e.target.classList.contains('num')){ select(S.stops[i].city,true); }
     };
     bindStopReordering($('stops'));
@@ -1401,11 +1473,7 @@ function initHome(){
       const l=document.querySelectorAll('.c-city'); l[l.length-1].focus(); };
     const rd=$('redist');
     if(rd) rd.onclick=()=>{ S.daysAuto=true; distributeDays(S); render(); };
-    bindDateFields($('panel'),(key,value)=>{
-      S[key]=value;
-      if(S.daysAuto!==false) distributeDays(S);
-      drawMap();
-    });
+    bindDateFields(panel,(key,value)=>{ setTripDate(S,key,value); drawMap(); });
     const night=$('night');
     night.onclick=()=>{
       S.night=!S.night;
@@ -1547,15 +1615,18 @@ function initHome(){
   }
   function updateTripSummary(){
     const cities=plural(orderOf(S).filter(name=>name.trim()).length,'город','города','городов');
-    const days=plural(totalStayDays(S),'день','дня','дней');
+    const stayDays=totalStayDays(S), duration=tripDays(S);
+    const days=plural(duration??stayDays,'день','дня','дней');
     document.getElementById('trip-summary').textContent=`${cities}, ${days} в поездке`;
     for(const [id,value] of [['from-date',S.d1],['finish-date',S.d2]]){
       const date=parseD(value);
       document.getElementById(id).textContent=date?fmtD(date):'';
     }
-    const duration=tripDays(S);
-    document.getElementById('days-mode').textContent=S.daysAuto===false?'дни заданы вручную'
-      :duration?`дни распределены поровну на ${plural(duration,'день','дня','дней')} поездки`:'Укажите даты поездки';
+    const finish=panel.querySelector('[data-k="d2"]');
+    if(finish.value!==S.d2) finish.value=S.d2;
+    document.getElementById('days-mode').textContent=S.daysAuto===false
+      ? `дни заданы вручную${duration!==null&&duration!==stayDays?` · ${plural(stayDays,'день','дня','дней')} в городах`:''}`
+      : duration!==null?`дни распределены поровну на ${days} поездки`:'Укажите даты поездки';
     document.getElementById('mb-t').textContent=cities;
     document.getElementById('mb-s').textContent=days;
     document.querySelectorAll('#stops .day-count').forEach((el,i)=>{ el.textContent=S.stops[i].days; });
@@ -1601,7 +1672,7 @@ function initHome(){
     clearSelection();
     const empty=S.stops.find(s=>!s.city);
     if(empty) empty.city=name; else S.stops.push({city:name,days:2});
-    if(S.daysAuto!==false) distributeDays(S);
+    syncStayDays(S);
     render();
   }
 
@@ -1795,40 +1866,156 @@ function initHome(){
 }
 
 /* ===================== Варианты и цены ===================== */
+function showRouteError(S){
+  const error=API.routeError(S);
+  if(!error) return false;
+  document.getElementById('app').innerHTML=`<section class="card pad"><h1>Проверьте параметры поездки</h1>
+    <p>${esc(error)}</p><a class="btn" href="Главная.html">Изменить параметры</a></section>`;
+  return true;
+}
+
 function initResults(params={}){
   const S=loadState();
+  if(showRouteError(S)) return;
   const choices=routeChoices(S);
+  const suggestions=API.scheduleSuggestions(S);
   const yours=choices[0].route;
   const cheapest=choices.find(choice=>choice.cheapest)?.route;
   const save=yours.complete!==false&&cheapest?yours.price-cheapest.price:0;
-  const priceText=r=>r.complete===false?'Нет полной цены':rub(r.price);
+  const priceText=r=>r.scheduleStatus==='unavailable'?'Маршрут не найден':r.complete===false?'Нет полной цены':rub(r.price);
+
+  const journeyIcons={
+    departure:'M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 1.82 3.16.77 1.33 1.6-.43 5.31-1.42 4.35-1.16L21 11.49c.81-.23 1.28-1.05 1.07-1.85z',
+    arrival:'M2.5 19h19v2h-19v-2zm7.18-5.73l4.35 1.16 5.31 1.42c.8.21 1.62-.26 1.84-1.06.21-.8-.26-1.62-1.06-1.84l-5.31-1.42-2.76-9.02L10.12 2v8.28L5.15 8.95l-.93-2.32-1.45-.39v5.17l1.6.43 5.31 1.42z',
+    train:'M6 6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z M6 11h12 M9 15h.01 M15 15h.01 M9 18l-3 3 M15 18l3 3',
+    bus:'M5 8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v9H5z M5 11h14 M8 14h.01 M16 14h.01 M7 17v3 M17 17v3',
+    transfer:'M7 7h12l-3-3M17 17H5l3 3',
+    pin:'M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z'
+  };
+  function journeyIcon(key){
+    const filled=key==='departure'||key==='arrival'||key==='pin';
+    const paint=filled?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
+    return `<svg class="journey-icon" viewBox="0 0 24 24" ${paint} aria-hidden="true"><path d="${journeyIcons[key]}"/></svg>`;
+  }
+  const shortDate=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short'});
+  const datedWeekday=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',weekday:'short'});
+  const localDay=(stamp,fallback)=>stamp?parseD(stamp.slice(0,10).split('-').reverse().join('.'))||fallback:fallback;
+  const timepointDate=day=>`${shortDate.format(day)}, ${datedWeekday.formatToParts(day).find(part=>part.type==='weekday').value}`;
+  const routeNumber=index=>`<span class="journey-number" aria-label="Город маршрута ${index}">${index}</span>`;
+
+  function arrivalDay(leg,day){
+    return localDay((leg.flight||leg.schedule)?.arrival_at,leg.plusDay?addDays(day,1):day);
+  }
+
+  function transferInfo(connection, index, group){
+    const airports=connection.airports||[];
+    const city=connection.city||connection.city_code||`Пересадка ${index+1}`;
+    const id=`${group}-${index}`;
+    return {
+      dot:`<button type="button" class="journey-dot" aria-label="Пересадка. ${esc(city)}" aria-expanded="false" aria-controls="${id}"></button>`,
+      row:`<li><details id="${id}" name="${group}">
+        <summary><b>${esc(city)}</b>${airports.length?`<span class="transfer-code">${esc(airports.join(' → '))}</span>`:''}
+          ${airports.length>1?'<span class="transfer-change">смена аэропорта</span>':''}</summary>
+        ${airports.length?`<div class="transfer-airports">
+          <div><span>Аэропорт прилёта</span><b class="transfer-code">${esc(airports[0])}</b></div>
+          <div><span>Аэропорт вылета</span><b class="transfer-code">${esc(airports.at(-1))}</b></div>
+        </div>`:'<div class="transfer-airports muted">Аэропорт уточняется</div>'}
+      </details></li>`
+    };
+  }
+
+  function journeyCard(leg,day,kind,index){
+    const plane=leg.mode==='plane';
+    const modeIcon=plane?'departure':leg.mode;
+    const price=leg.missing?'—':leg.priceUnknown?'Цена уточняется':rub(leg.price);
+    const priceHTML=`<span class="price mono${leg.priceUnknown?' price-unknown':''}">${price}</span>`;
+    const schedule=leg.schedule;
+    const point=(label,city,hour,date,arrives=false,extraDays=0)=>`<div class="journey-point${arrives?' is-arrival':''}" aria-label="${label}">
+      <b class="journey-time mono">${esc(hour||'—')}${extraDays>0?`<sup>+${extraDays}</sup>`:''}</b>
+      <span class="journey-city">${routeNumber(arrives?index+1:index)}<span>${esc(city)}</span></span>
+      ${stationHTML(arrives?schedule?.arrival_station:schedule?.departure_station,city)}
+      ${date?`<span class="journey-date">${timepointDate(date)}</span>`:''}
+    </div>`;
+    if(leg.missing) return `<div class="journey-card"><div class="journey-head"><b>Нет данных</b>${priceHTML}</div>
+      <div class="journey-unavailable"><span>${routeNumber(index)} ${esc(leg.from)}</span><span>${routeNumber(index+1)} ${esc(leg.to)}</span></div>
+      <span class="journey-date">${timepointDate(day)}</span></div>`;
+    const departure=localDay((leg.flight||leg.schedule)?.departure_at,day);
+    const arrival=leg.arr?arrivalDay(leg,day):null;
+    const extraDays=arrival?Math.round((arrival-departure)/86400000):0;
+    const flight=leg.flight;
+    const count=flight?.transfers||0;
+    const transfers=Array.from({length:count},(_,i)=>transferInfo(flight.connections?.[i]||{},i,`transfer-${kind}-${index}`));
+    const direct=leg.direct||flight?.transfers===0||(S.direct_only&&plane);
+    const originAirport=plane?(flight?.origin_airport||window.findCity(leg.from)?.iata||''):'';
+    const destinationAirport=plane?(flight?.destination_airport||window.findCity(leg.to)?.iata||''):'';
+    return `<div class="journey-card">
+      <div class="journey-head"><span class="journey-symbol">${journeyIcon(modeIcon)}</span>
+        <span class="journey-mode">${plane?'Самолёт':esc(leg.air)}</span>
+        ${schedule?.number?`<span class="journey-service mono">${esc(schedule.number)}</span>`:''}
+        ${transfers.length?`<span class="journey-badge">${journeyIcon('transfer')}${plural(count,'пересадка','пересадки','пересадок')}</span>`:''}
+        ${leg.night?'<span class="journey-badge">ночной</span>':''}${priceHTML}</div>
+      <div class="journey-row">
+        ${point(plane?'Вылет':'Отправление',leg.from,leg.dep,departure)}
+        <div class="journey-middle"><div class="journey-duration">${leg.mins>0?`${dur(leg.mins)} в пути${direct?' · прямой':''}`:''}</div>
+          <div class="journey-track">${journeyIcon(modeIcon)}<i></i>${transfers.map(t=>t.dot+'<i></i>').join('')}
+            ${journeyIcon(plane?'arrival':modeIcon)}</div>
+          ${plane?`<div class="journey-codes"><span>${esc(originAirport)}</span><span>${esc(destinationAirport)}</span></div>`:''}
+        </div>
+        ${point(plane?'Прилёт':'Прибытие',leg.to,leg.arr,arrival,true,extraDays)}
+      </div>
+      ${transfers.length?`<div class="transfer-list"><div class="transfer-title">${journeyIcon('pin')}Где пересадки</div>
+        <ol>${transfers.map(t=>t.row).join('')}</ol></div>`:''}
+      <div class="journey-footer">${buyLink(leg,kind,index)}<span class="xs muted">${num(leg.km)} км${legHint(leg)}</span></div>
+    </div>`;
+  }
+
+  function stationHTML(station,city){
+    return station&&station!==city?`<span class="journey-station">${esc(station)}</span>`:'';
+  }
+
+  function journeyStop(city,days,index,prev,next,prevDay,nextDay){
+    const moments=[];
+    if(prev.arr) moments.push(`${prev.mode==='plane'?'прилёт':'прибытие'} ${esc(prev.arr)}, ${shortDate.format(arrivalDay(prev,prevDay))}`);
+    if(next.dep) moments.push(`${next.mode==='plane'?'вылет':'отправление'} ${esc(next.dep)}, ${shortDate.format(localDay((next.flight||next.schedule)?.departure_at,nextDay))}`);
+    return `<div class="journey-stop"><span class="journey-stop-icon" aria-label="Остановка ${index}">${index}</span>
+      <div class="journey-stop-title"><b>${esc(city)}</b><span>${plural(days,'день','дня','дней')} в городе</span></div>
+      ${moments.length?`<div class="journey-stop-times">${moments.join(' → ')}</div>`:''}</div>`;
+  }
+
+  const resultDate=iso=>iso.split('-').reverse().join('.');
+  function unavailableHTML(kind){
+    if(kind!=='yours'||!suggestions.length){
+      return '<p class="schedule-message">По доступным расписаниям не удалось собрать маршрут с указанными датами и днями в городах. Измените дату финиша или число дней на остановках.</p>';
+    }
+    return `<p class="schedule-message">Маршрут на выбранные даты не найден. Есть варианты с другими параметрами.</p>
+      <div class="schedule-suggestions">${suggestions.map((option,i)=>{
+        const end=resultDate(option.end_date);
+        const title=option.stop
+          ? `${esc(option.stop.name)} · ${option.stop.previous_days} → ${option.stop.days} дн.`
+          : `Перенести финиш на ${end}`;
+        const details=option.stop?`Срок до ${end}`:'Дни в городах сохраняются';
+        const price=option.total_price===null?'Цена уточняется':rub(option.total_price);
+        return `<button type="button" class="schedule-suggestion" data-schedule-suggestion="${i}"><span>
+          <strong>${title}</strong><small>${details} · ${price}</small></span><span aria-hidden="true">→</span>
+        </button>`;
+      }).join('')}</div>`;
+  }
 
   function blockHTML({route:r,kind,title,subtitle,cheapest}){
     const dates=legDates(r,S);
-    const daysOf=c=>{const s=S.stops.find(x=>x.city===c);return s?s.days:0};
-    let rows='';
-    r.order.forEach((c,i)=>{
-      const edge=i===0||i===r.order.length-1;
-      rows+=`<div class="city${edge?' edge':''}"><div class="n">${i+1}</div><div class="nm">${c}</div>
-        <div class="d">${i===0?'старт':(edge?'финиш':plural(daysOf(c),'день','дня','дней'))}</div></div>`;
-      const l=r.legs[i];
-      if(l){
-        rows+=`<div class="leg">
-          <div class="leg-1"><span class="air">${l.air}</span><span class="no mono">${l.no}</span>
-            <span class="price mono">${l.missing?'—':rub(l.price)}</span></div>
-          <div class="leg-2"><span class="mono">${fmtD(dates[i])}</span>${l.dep?`<span class="mono">${legTime(l)}</span>`:''}
-            ${l.missing?'':`<span>${dur(l.mins)}</span>`}${l.night?'<span class="night">ночной</span>':''}</div>
-          <div class="leg-3">${l.missing?'':buyLink(l,kind,i)}
-            <span class="xs muted">${num(l.km)} км${l.mode==='plane'&&(l.direct||S.direct_only)?' · прямой':''}${legHint(l)}</span></div>
-        </div>`;
-      }
-    });
+    const rows=r.legs.map((leg,i)=>{
+      const days=S.stops.find(stop=>stop.city===leg.from)?.days||0;
+      return (i?journeyStop(leg.from,days,i,r.legs[i-1],leg,dates[i-1],dates[i]):'')+journeyCard(leg,dates[i],kind,i);
+    }).join('');
     return `<section class="card blk${cheapest&&save>0?' best':''}" data-result="${kind}">
       <div class="blk-h"><div><div class="t">${title}</div><div class="m">${subtitle}</div></div>
         <div class="blk-act">${heartBtn(kind)}</div></div>
-      <div class="legs">${rows}</div>
-      <div class="total"><div><div class="xs muted">Цена маршрута</div><div class="v mono">${priceText(r)}</div></div>
+      <div class="legs">${rows||`<div class="journey-unavailable">${r.order.map((city,i)=>`<span>${routeNumber(i)} ${esc(city)}</span>`).join('')}</div>`}
+        ${r.scheduleStatus==='unavailable'?unavailableHTML(kind):
+          `<p class="journey-note">В карточках указано местное время.${r.legs.some(leg=>leg.schedule&&!leg.approx)?' Расписание поездов и автобусов — <a class="buylink" href="https://rasp.yandex.ru/" target="_blank" rel="noopener">Яндекс Расписания</a>.':''}</p>`}</div>
+      ${r.scheduleStatus==='unavailable'?'':`<div class="total"><div><div class="xs muted">Цена маршрута</div><div class="v mono">${priceText(r)}</div></div>
         ${r.complete===false?'':`<a class="btn" href="Оплата.html?r=${kind}">Оплатить маршрут</a>`}</div>
+      `}
     </section>`;
   }
 
@@ -1858,13 +2045,42 @@ function initResults(params={}){
         ${choices.map(blockHTML).join('')}
       </div>
     </div>
-    <p class="note">Цены и время в пути ориентировочные. Время указано по местному часовому поясу.</p>
     <div class="mbar">
       <div class="info"><b class="mono" id="result-total"></b><span id="result-label"></span></div>
       <a class="btn" id="result-pay">Оплатить</a>
     </div>`;
   document.body.classList.add('has-mbar');
   bindHearts(S,choices);
+  const track=document.getElementById('result-grid');
+  track.addEventListener('click',event=>{
+    const suggestionButton=event.target.closest('[data-schedule-suggestion]');
+    if(suggestionButton){
+      const option=suggestions[Number(suggestionButton.dataset.scheduleSuggestion)];
+      if(option.stop){
+        const stop=S.stops.find(s=>window.findCity(s.city)?.iata===option.stop.city);
+        if(!stop) return;
+        stop.days=option.stop.days;
+      }
+      S.d2=resultDate(option.end_date);
+      S.daysAuto=false;
+      S.finishDateOverride=true;
+      saveState(S);
+      track.querySelectorAll('[data-schedule-suggestion]').forEach(button=>{ button.disabled=true; });
+      navigateWithLoader('results',{r:'yours'});
+      return;
+    }
+    const dot=event.target.closest('.journey-dot');
+    if(!dot) return;
+    const details=document.getElementById(dot.getAttribute('aria-controls'));
+    details.open=!details.open;
+    dot.setAttribute('aria-expanded',String(details.open));
+    if(details.open) details.scrollIntoView({block:'nearest',inline:'nearest'});
+  });
+  track.addEventListener('toggle',event=>{
+    const details=event.target;
+    if(!details.matches('.transfer-list details')) return;
+    track.querySelector(`.journey-dot[aria-controls="${details.id}"]`)?.setAttribute('aria-expanded',String(details.open));
+  },true);
   return bindResultCarousel(choices,priceText,params.r);
 }
 
@@ -1939,11 +2155,13 @@ function bindResultCarousel(choices,priceText,initialKind){
 function initPayment(params){
   params = params || {};
   const S=loadState();
+  if(showRouteError(S)) return;
   const choices=routeChoices(S);
   const selected=choices.find(choice=>choice.kinds.includes(params.r||'opt'))||choices[0];
   const R=selected.route;
   if(R.complete===false){
-    document.getElementById('app').innerHTML='<section class="card pad"><h1>Нет полной цены</h1><a class="btn" href="Результаты.html">К вариантам</a></section>';
+    const title=R.scheduleStatus==='unavailable'?'Маршрут не найден':'Нет полной цены';
+    document.getElementById('app').innerHTML=`<section class="card pad"><h1>${title}</h1><a class="btn" href="Результаты.html">К вариантам</a></section>`;
     return;
   }
   const index=Number(params.leg);
@@ -2101,7 +2319,6 @@ function initPayment(params){
 /* ===================== Мобильное приложение ===================== */
 function initMobile(){
   const S=loadState();
-  if(S.daysAuto!==false) distributeDays(S);
   const mobileLayout=matchMedia('(max-width:700px)');
 
   const FARES=[
@@ -2203,7 +2420,7 @@ function initMobile(){
             <div class="nm">${c}<span>${i===0?'старт':edge?'финиш':plural(stop?stop.days:0,'день','дня','дней')}</span></div><span></span></div>`
             + (l?`<div class="mleg"><div class="a"><b>${l.air}</b><span class="mono" style="font-size:11px;color:var(--muted)">${l.no}</span>
                 <span class="p mono">${rub(l.price)}</span></div>
-              <div class="b"><span class="mono">${fmtD(dates[i])}</span>${l.dep?`<span class="mono">${l.dep}→${l.arr}${l.plusDay?' +1':''}</span>`:''}<span>${dur(l.mins)}</span>${l.night?'<span class="pill">ночной</span>':''}</div>
+              <div class="b"><span class="mono">${fmtD(dates[i])}</span>${l.dep?`<span class="mono">${legTime(l)}</span>`:''}<span>${dur(l.mins)}</span>${l.night?'<span class="pill">ночной</span>':''}</div>
               <a class="buy" href="#" data-buy="${i}">Купить билет</a></div>`:'');
         }).join('')}
         <div class="totrow"><div><div class="m-sub" style="margin:0">${plural(r.legs.length,'перелёт','перелёта','перелётов')}</div><div style="font-size:12.5px;font-weight:700">Все билеты</div></div>
@@ -2304,7 +2521,7 @@ function initMobile(){
   function bind(keepSearch){
     const F=document.getElementById('frames');
     F.querySelectorAll('[data-go]').forEach(b=>b.onclick=e=>{e.preventDefault();go(b.dataset.go)});
-    F.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.stops.splice(+b.dataset.del,1);if(S.daysAuto!==false)distributeDays(S);render()});
+    F.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.stops.splice(+b.dataset.del,1);syncStayDays(S);render()});
     const add=document.getElementById('m-add');
     if(add) add.onclick=()=>{
       S.stops.push({city:'',days:2});
@@ -2316,12 +2533,13 @@ function initMobile(){
     if(fin) bindCityInput(fin,name=>{S.finish=name;render()});
     F.querySelectorAll('.m-stop-city').forEach((input,i)=>bindCityInput(input,name=>{
       S.stops[i].city=name;
-      if(S.daysAuto!==false) distributeDays(S);
+      syncStayDays(S);
       render();
     }));
     if(!keepSearch) bindDateFields(F,(key,value)=>{
-      S[key]=value;
-      if(S.daysAuto!==false) distributeDays(S);
+      setTripDate(S,key,value);
+      const finish=F.querySelector('[data-k="d2"]');
+      if(finish.value!==S.d2) finish.value=S.d2;
       document.getElementById('m-daysnote').textContent=searchDaysNote();
       saveState(S);
       if(parseD(S.d1)&&parseD(S.d2)) render(true);
@@ -2376,6 +2594,7 @@ function initArchitecture(){
 /* ===== Роутер: один #app, переключение шаблонов + init-функций ===== */
 const ROUTES = {
   main:         {cls:'page',  tpl:'tpl-main',         init:initMain,         label:'Главная'},
+  ai:           {cls:'page',  tpl:null,               init:window.initAIChat,label:'Быстрый поиск с ИИ'},
   home:         {cls:'page',  tpl:'tpl-home',         init:initHome,         label:'Карта маршрута'},
   results:      {cls:'page',  tpl:null,               init:initResults,      label:'Варианты и цены'},
   payment:      {cls:'page',  tpl:null,               init:initPayment,      label:'Оплата'},

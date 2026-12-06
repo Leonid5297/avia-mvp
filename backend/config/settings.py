@@ -32,21 +32,29 @@ ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 
 
-INSTALLED_APPS = [
+DJANGO_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "rest_framework",
-    # Приложения проекта (границы — только через services.py)
-    "reference",
-    "avia",
-    "routing",
-    "ground",
-    "accounts",
 ]
+
+THIRD_PARTY_APPS = [
+    "rest_framework",
+]
+
+LOCAL_APPS = [
+    "apps.reference",
+    "apps.avia",
+    "apps.routing",
+    "apps.ground",
+    "apps.accounts",
+    "apps.chat",
+]
+
+INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -77,6 +85,7 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = "config.wsgi.application"
+ASGI_APPLICATION = "config.asgi.application"
 
 
 # База данных: Postgres, если задан POSTGRES_DB; иначе sqlite для быстрой локальной разработки.
@@ -92,10 +101,15 @@ if os.environ.get("POSTGRES_DB"):
         }
     }
 else:
+    sqlite_path = BASE_DIR / "databases" / "db.sqlite3"
+    legacy_sqlite_path = BASE_DIR / "db.sqlite3"
+    if not sqlite_path.exists() and legacy_sqlite_path.is_file():
+        sqlite_path = legacy_sqlite_path
+
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
+            "NAME": sqlite_path,
         }
     }
 
@@ -130,9 +144,12 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],
     "UNAUTHENTICATED_USER": None,
-    "EXCEPTION_HANDLER": "accounts.exceptions.api_exception_handler",
+    "EXCEPTION_HANDLER": "apps.accounts.exceptions.api_exception_handler",
     # Ограничение частоты для входа/регистрации (кэш по умолчанию — в памяти процесса)
-    "DEFAULT_THROTTLE_RATES": {"auth": os.environ.get("AUTH_THROTTLE_RATE", "30/min")},
+    "DEFAULT_THROTTLE_RATES": {
+        "auth": os.environ.get("AUTH_THROTTLE_RATE", "30/min"),
+        "chat_session": "20/min",
+    },
 }
 
 
@@ -145,6 +162,13 @@ CITY_SEARCH_LIMIT = int(os.environ.get("CITY_SEARCH_LIMIT", "10"))
 
 # --- Redis и Celery ---
 REDIS_URL = os.environ.get("REDIS_URL", "redis://127.0.0.1:6379/0")
+AI_REDIS_URL = os.environ.get("AI_REDIS_URL") or REDIS_URL
+CHANNEL_LAYERS = {
+    "default": {"BACKEND": "channels_redis.core.RedisChannelLayer", "CONFIG": {"hosts": [AI_REDIS_URL]}},
+}
+AI_RABBITMQ_URL = os.environ.get("AI_RABBITMQ_URL", "")
+AI_INTERNAL_TOKEN = os.environ.get("AI_INTERNAL_TOKEN", "")
+AI_CHAT_TIMEOUT = 60
 CELERY_BROKER_URL = REDIS_URL
 CELERY_BROKER_TRANSPORT_OPTIONS = {
     "socket_connect_timeout": 1,  # Таймаут подключения к Redis
@@ -168,7 +192,7 @@ CELERY_BEAT_SCHEDULE = {
 # --- avia ---
 TRAVELPAYOUTS_TOKEN = os.environ.get("TRAVELPAYOUTS_TOKEN", "")
 TRAVELPAYOUTS_BASE_URL = os.environ.get("TRAVELPAYOUTS_BASE_URL", "https://api.travelpayouts.com")
-# Имитация API (демо без токена): цены считаются по расстоянию, см. avia/mock.py
+# Имитация API (демо без токена): цены считаются по расстоянию, см. apps/avia/mock.py
 TRAVELPAYOUTS_MOCK = env_bool("TRAVELPAYOUTS_MOCK", False)
 TRAVELPAYOUTS_TIMEOUT = float(os.environ.get("TRAVELPAYOUTS_TIMEOUT", "5"))
 # Порог устаревания цен, часы
@@ -189,6 +213,7 @@ AVIA_WARM_MONTHS = int(os.environ.get("AVIA_WARM_MONTHS", "3"))
 # --- ground ---
 # Имитация поездов и автобусов (пока нет ключа Яндекс.Расписаний)
 GROUND_MOCK = env_bool("GROUND_MOCK", False)
+YANDEX_RASP_API_KEY = os.environ.get("YANDEX_RASP_API_KEY", "").strip()
 
 
 # --- routing ---
