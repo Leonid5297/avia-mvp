@@ -6,26 +6,13 @@
 
 ## Архитектура
 
+[![Схема приложений Django и FastAPI, очереди RabbitMQ и прохождения запросов](docs/architecture.svg)](docs/architecture.svg)
+
 ### HTTP и расчёт маршрутов
 
 При открытии сайта nginx отдаёт `index.html` и файлы из `frontend/`. JavaScript выполняется в браузере и отправляет запросы на тот же домен. Запросы к `/api/` и подключения к `/ws/` nginx передаёт в Django ASGI. Пути API сопоставляются с обработчиками в Django через [`config/urls.py`](backend/config/urls.py).
 
 Маршруты рассчитывает модульный монолит на Django и Django REST Framework. `routing` получает справочные данные и варианты перевозок через `services.py` приложений `reference`, `avia` и `ground`, затем возвращает результат в JSON. Браузер отображает маршрут на карте Leaflet.
-
-```mermaid
-flowchart LR
-    Browser["Браузер"] <-->|"HTTP и WebSocket"| Nginx["nginx"]
-    Nginx -->|"Читает файлы"| Frontend["frontend/"]
-    Nginx <-->|"/api/ и /ws/"| Django["Django ASGI"]
-    Django --> DB[("SQLite / PostgreSQL")]
-    Django -->|"Цены перелётов"| Flights["Travelpayouts"]
-    Django -->|"Наземное расписание"| Ground["Яндекс Расписания"]
-    Django -->|"Кэш, блокировки и задачи"| Redis[("Redis")]
-    Beat["Celery Beat"] -->|"Задачи по расписанию"| Redis
-    Redis --> Worker["Celery worker"]
-    Worker --> Flights
-    Worker -->|"Обновление авиакэша"| DB
-```
 
 | Компонент | Назначение |
 | --- | --- |
@@ -40,20 +27,9 @@ flowchart LR
 
 ### Чат с ИИ
 
-Браузер получает сессию через `GET /api/chat/session/` и открывает `/ws/chat/<id>/`. Django Channels принимает сообщения, сохраняет историю и состояние задач в базе и публикует задания в RabbitMQ.
+Браузер получает сессию через `GET /api/chat/session/` и открывает `/ws/chat/<id>/`. Django Channels принимает сообщения, сохраняет историю и состояние задач в базе и публикует задания в очередь `ai.tasks` в RabbitMQ. Воркер FastAPI получает задачи по AMQP. Для отклонённых сообщений настроена очередь `ai.dlq`.
 
-```mermaid
-flowchart LR
-    Django["Django Channels"] -->|"История и статусы задач"| DB[("База Django")]
-    Django -->|"Публикация задач"| Queue["RabbitMQ"]
-    Queue -->|"Очередь ai.tasks"| Worker["AI-воркер FastAPI"]
-    Worker <-->|"Responses API"| OpenAI["OpenAI"]
-    Worker -->|"Внутренние HTTP-запросы"| Django
-    Worker -->|"Фрагменты и результат"| Redis[("Redis чата")]
-    Redis -->|"События для WebSocket"| Django
-```
-
-Воркер вызывает Django напрямую для поиска городов, расчёта маршрута и изменения статуса задачи. Фрагменты ответа и итоговое событие идут через Redis в Django Channels, а оттуда по открытому WebSocket в браузер. В деморежиме воркер формирует ответы по сценариям из [`ai_service/demo.py`](ai_service/demo.py).
+Воркер вызывает Django напрямую для поиска городов, расчёта маршрута, принятия задачи и сохранения результата через `claim` и `finish`. Фрагменты ответа и итоговое событие идут через Redis в Django Channels, а оттуда по открытому WebSocket в браузер.
 
 ## Локальный запуск
 
@@ -121,7 +97,7 @@ python -m pip install -r backend/requirements.txt -r ai_service/requirements.txt
 
 Заполните `AI_RABBITMQ_URL`, `AI_REDIS_URL` и `AI_INTERNAL_TOKEN` в `backend/.env`. Скопируйте [шаблон воркера](ai_service/.env.example) в `ai_service/.env` и укажите те же значения. Для локального RabbitMQ из Compose используйте `amqp://aviaroutes:aviaroutes-dev@127.0.0.1:5672/`, для Redis — `redis://127.0.0.1:6380/0`. Внутренний токен можно сгенерировать командой `python -c "import secrets; print(secrets.token_urlsafe(32))"`.
 
-Для сценарных ответов задайте `AI_CHAT_DEMO=1` в `ai_service/.env`. Для работы с OpenAI задайте `AI_CHAT_DEMO=0` и добавьте `OPENAI_API_KEY` в тот же файл. Модель по умолчанию — `gpt-5.4-mini`. После изменения настроек перезапустите воркер. [Ключи OpenAI API](https://platform.openai.com/api-keys)
+Для локальной демонстрации задайте `AI_CHAT_DEMO=1` в `ai_service/.env`. Для работы с OpenAI задайте `AI_CHAT_DEMO=0` и добавьте `OPENAI_API_KEY` в тот же файл. Модель по умолчанию — `gpt-5.4-mini`. После изменения настроек перезапустите воркер. [Ключи OpenAI API](https://platform.openai.com/api-keys)
 
 Запустите Django через ASGI из каталога `backend/`.
 

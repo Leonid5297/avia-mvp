@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="960" viewBox="0 0 960 960" role="img" aria-labelledby="title description">
+  <title id="title">Архитектура Авиамаршрутов</title>
+  <desc id="description">nginx раздаёт фронтенд и передаёт HTTP и WebSocket в Django. Django отправляет задачи в RabbitMQ. Воркер FastAPI получает задачи, вызывает Django и OpenAI, а ответы передаёт обратно через Redis. Для маршрутов используются база Django, Travelpayouts, Яндекс Расписания, Redis и Celery.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M0 0 8 4 0 8z" fill="#43536a"/>
+    </marker>
+    <marker id="chat-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 8 4 0 8z" fill="#7c3d13"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: system-ui, 'Segoe UI', sans-serif; fill: #14213a; }
+    .title { font-size: 24px; font-weight: 700; }
+    .label { font-size: 18px; font-weight: 650; }
+    .detail { font-size: 15px; fill: #42526a; }
+    .compact-detail { font-size: 13.5px; fill: #42526a; }
+    .edge-label { font-size: 14px; fill: #374760; }
+    .chat-label { font-size: 14px; fill: #713815; }
+    .node { fill: #fff; stroke: #bdc9db; stroke-width: 1.5; }
+    .django { fill: #eef4ff; stroke: #9db8e4; stroke-width: 1.5; }
+    .fastapi { fill: #ebf7f2; stroke: #8cbfaf; stroke-width: 1.5; }
+    .chat-node { fill: #fff4e8; stroke: #d3a47e; stroke-width: 1.5; }
+    .routes { fill: #eff3f8; stroke: #bac9dc; stroke-width: 1.5; }
+    .edge, .chat-edge { fill: none; stroke-width: 1.8; stroke-linejoin: round; }
+    .edge { stroke: #43536a; marker-end: url(#arrow); }
+    .chat-edge { stroke: #7c3d13; marker-end: url(#chat-arrow); }
+    .both { marker-start: url(#arrow); }
+  </style>
+
+  <rect x="1" y="1" width="958" height="958" rx="22" fill="#f9fbfe" stroke="#d3ddeb"/>
+
+  <!-- Browser and public entry point -->
+  <rect class="node" x="350" y="32" width="260" height="55" rx="12"/>
+  <text class="label" x="480" y="58" text-anchor="middle">Браузер</text>
+  <text class="detail" x="480" y="77" text-anchor="middle">JavaScript и карта Leaflet</text>
+  <path class="edge both" d="M480 89V124"/>
+  <text class="edge-label" x="494" y="111">HTTP(S) · WebSocket</text>
+
+  <rect class="node" x="350" y="126" width="260" height="62" rx="12"/>
+  <text class="label" x="480" y="151" text-anchor="middle">nginx</text>
+  <text class="detail" x="480" y="174" text-anchor="middle">Единая точка входа</text>
+  <path class="edge" d="M610 157H694"/>
+  <text class="edge-label" x="652" y="147" text-anchor="middle">Читает</text>
+
+  <rect class="node" x="696" y="126" width="228" height="62" rx="12"/>
+  <text class="label" x="810" y="151" text-anchor="middle">frontend/</text>
+  <text class="detail" x="810" y="174" text-anchor="middle">HTML, CSS и JavaScript</text>
+  <path class="edge both" d="M480 190V217H241V242"/>
+  <text class="edge-label" x="356" y="208" text-anchor="middle">/api/ и /ws/</text>
+
+  <!-- Django and FastAPI applications -->
+  <rect class="django" x="36" y="244" width="410" height="282" rx="16"/>
+  <text class="title" x="58" y="280">Django App</text>
+  <text class="detail" x="58" y="304">backend/ · Uvicorn · ASGI</text>
+
+  <rect class="node" x="58" y="326" width="172" height="63" rx="10"/>
+  <text class="label" x="72" y="352">HTTP API</text>
+  <text class="compact-detail" x="72" y="374">Django REST Framework</text>
+  <path class="edge" d="M144 390V418"/>
+  <rect class="node" x="58" y="420" width="172" height="83" rx="10"/>
+  <text class="label" x="72" y="447">Маршруты</text>
+  <text class="detail" x="72" y="470">routing · reference</text>
+  <text class="compact-detail" x="72" y="490">avia · ground · accounts</text>
+
+  <rect class="node" x="252" y="326" width="172" height="63" rx="10"/>
+  <text class="label" x="266" y="352">WebSocket</text>
+  <text class="detail" x="266" y="374">Django Channels</text>
+  <path class="edge both" d="M338 390V418"/>
+  <rect class="node" x="252" y="420" width="172" height="83" rx="10"/>
+  <text class="label" x="266" y="447">Модуль chat</text>
+  <text class="detail" x="266" y="470">Сессии, сообщения</text>
+  <text class="detail" x="266" y="490">и статусы задач</text>
+
+  <rect class="fastapi" x="514" y="244" width="410" height="282" rx="16"/>
+  <text class="title" x="536" y="280">FastAPI App</text>
+  <text class="detail" x="536" y="304">ai_service/ · Uvicorn · GET /health/</text>
+  <path class="edge" d="M513 284H448"/>
+  <text class="edge-label" x="480" y="274" text-anchor="middle">HTTP</text>
+
+  <rect class="node" x="536" y="326" width="366" height="63" rx="10"/>
+  <text class="label" x="551" y="352">AMQP-воркер</text>
+  <text class="detail" x="551" y="374">Получает задачу из ai.tasks</text>
+  <path class="edge" d="M719 390V418"/>
+  <rect class="node" x="536" y="420" width="366" height="83" rx="10"/>
+  <text class="label" x="551" y="447">Ассистент</text>
+  <text class="detail" x="551" y="470">Обращается к OpenAI Responses API</text>
+  <text class="detail" x="551" y="490">Ищет города и маршруты через API Django</text>
+
+  <rect class="node" x="744" y="32" width="180" height="55" rx="12"/>
+  <text class="label" x="834" y="58" text-anchor="middle">OpenAI</text>
+  <text class="detail" x="834" y="77" text-anchor="middle">Responses API</text>
+  <path class="edge both" d="M925 60H942V458H904"/>
+
+  <!-- Database, task queue and return channel -->
+  <path class="edge both" d="M153 528V581"/>
+  <text class="edge-label" x="167" y="559">Записи и запросы</text>
+  <rect class="node" x="36" y="583" width="252" height="78" rx="12"/>
+  <text class="label" x="54" y="613">SQLite / PostgreSQL</text>
+  <text class="detail" x="54" y="637">Города, аккаунты, цены и чат</text>
+
+  <path class="chat-edge" d="M359 528V555H408V581"/>
+  <text class="chat-label" x="348" y="580">Задачи</text>
+  <path class="chat-edge" d="M549 582V555H590V528"/>
+  <text class="chat-label" x="499" y="548">AMQP</text>
+  <rect class="chat-node" x="369" y="583" width="222" height="78" rx="12"/>
+  <text class="label" x="480" y="612" text-anchor="middle">RabbitMQ</text>
+  <text class="detail" x="480" y="637" text-anchor="middle">ai.tasks · ai.dlq</text>
+
+  <path class="chat-edge" d="M807 528V581"/>
+  <text class="chat-label" x="797" y="559" text-anchor="end">Фрагменты и результат</text>
+  <rect class="chat-node" x="690" y="583" width="234" height="78" rx="12"/>
+  <text class="label" x="807" y="612" text-anchor="middle">Redis чата</text>
+  <text class="detail" x="807" y="637" text-anchor="middle">Каналы и события</text>
+  <path class="chat-edge" d="M807 662V706H323V528"/>
+  <text class="chat-label" x="565" y="695" text-anchor="middle">События для Django Channels</text>
+
+  <!-- Route infrastructure -->
+  <path class="edge both" d="M34 475H18V773H34"/>
+  <rect class="routes" x="36" y="750" width="888" height="176" rx="16"/>
+  <text class="label" x="58" y="781">Расчёт маршрутов и фоновые задачи</text>
+
+  <rect class="node" x="58" y="803" width="157" height="43" rx="9"/>
+  <text class="label" x="136" y="830" text-anchor="middle">Celery Beat</text>
+  <path class="edge" d="M216 825H258"/>
+  <rect class="node" x="260" y="803" width="190" height="43" rx="9"/>
+  <text class="label" x="355" y="830" text-anchor="middle">Redis маршрутов</text>
+  <path class="edge" d="M451 825H493"/>
+  <rect class="node" x="495" y="803" width="186" height="43" rx="9"/>
+  <text class="label" x="588" y="830" text-anchor="middle">Celery worker</text>
+  <path class="edge" d="M682 825H724"/>
+  <rect class="node" x="726" y="803" width="176" height="43" rx="9"/>
+  <text class="label" x="814" y="830" text-anchor="middle">Travelpayouts</text>
+
+  <rect class="node" x="58" y="868" width="216" height="43" rx="9"/>
+  <text class="label" x="166" y="895" text-anchor="middle">Django · avia и ground</text>
+  <path class="edge" d="M275 890H704"/>
+  <path class="edge" d="M663 890V857H814V848"/>
+  <circle cx="663" cy="890" r="3" fill="#43536a"/>
+  <rect class="node" x="706" y="868" width="196" height="43" rx="9"/>
+  <text class="label" x="804" y="895" text-anchor="middle">Яндекс Расписания</text>
+</svg>
