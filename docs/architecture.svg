@@ -96,7 +96,7 @@
   <path class="edge both" d="M153 528V581"/>
   <text class="edge-label" x="167" y="559">Записи и запросы</text>
   <rect class="node" x="36" y="583" width="252" height="78" rx="12"/>
-  <text class="label" x="54" y="613">SQLite / PostgreSQL</text>
+  <text class="label" x="54" y="613">PostgreSQL</text>
   <text class="detail" x="54" y="637">Города, аккаунты, цены и чат</text>
 
   <path class="chat-edge" d="M359 528V555H408V581"/>
