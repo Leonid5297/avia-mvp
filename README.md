@@ -6,11 +6,12 @@
 
 ## Архитектура
 
-Фронтенд на HTML, CSS и JavaScript использует Leaflet для карты и обращается к API по относительным путям `/api/`. Бэкенд представляет собой модульный монолит на Django и Django REST Framework. Приложения взаимодействуют через `services.py`.
+Фронтенд на HTML, CSS и JavaScript использует Leaflet для карты и обращается к API по относительным путям `/api/`. При развёртывании nginx раздаёт фронтенд и проксирует HTTP и WebSocket в Django ASGI. Бэкенд представляет собой модульный монолит на Django и Django REST Framework. Приложения взаимодействуют через `services.py`.
 
 ```mermaid
 flowchart LR
-    UI["Браузер · JavaScript и Leaflet"] --> API["Django REST Framework"]
+    UI["Браузер · JavaScript и Leaflet"] --> Nginx["nginx"]
+    Nginx --> API["Django ASGI"]
     API --> Routing["routing"]
     API --> Reference["reference"]
     API --> Accounts["accounts"]
@@ -90,6 +91,28 @@ Django обслуживает сайт и API с одного адреса. [О�
 | `GET /api/history/`, `DELETE /api/history/`, `DELETE /api/history/<id>/` | История расчётов |
 
 Расчёт принимает `origin`, `destination`, `stops` (список объектов с `city` и `days`) и `start_date` в формате `YYYY-MM-DD`. Дополнительно можно передать `hour_cost`, `transport_modes` и `direct_only`. Ответ содержит исходный маршрут (`your`), оптимальный (`optimal`), экономию (`saving`) и доступные альтернативы (`alternatives`).
+
+## Развёртывание с nginx
+
+[Конфигурация nginx](deploy/nginx/aviaroutes.conf) раздаёт `frontend/` по `/` и проксирует `/api/` и `/ws/` на `127.0.0.1:8000`. Внешние запросы к `/api/chat/internal/` получают `404`. Если подключён AI-воркер, он обращается к Django напрямую по `DJANGO_API_URL=http://127.0.0.1:8000`.
+
+После установки зависимостей и миграций по инструкции локального запуска запустите Django через ASGI из `backend/`.
+
+```sh
+python -m pip install "uvicorn[standard]>=0.34,<1"
+python -m uvicorn config.asgi:application --host 127.0.0.1 --port 8000 --ws-max-size 16384
+```
+
+На Linux-хосте с nginx и systemd выполните команды ниже из корня репозитория. Путь к конфигу рассчитан на стандартное подключение `/etc/nginx/conf.d/*.conf` внутри блока `http`.
+
+```sh
+sudo mkdir -p /var/www/aviaroutes/frontend
+sudo cp -R frontend/. /var/www/aviaroutes/frontend/
+sudo install -m 644 deploy/nginx/aviaroutes.conf /etc/nginx/conf.d/aviaroutes.conf
+sudo nginx -t && sudo systemctl reload-or-restart nginx
+```
+
+Проверьте `http://127.0.0.1/` и `http://127.0.0.1/api/health/` на хосте. Для публичного запуска укажите свой домен в `server_name` и `DJANGO_ALLOWED_HOSTS`, подключите TLS в nginx и задайте `DJANGO_DEBUG=0`, `DJANGO_BEHIND_PROXY=1` и `DJANGO_CSRF_TRUSTED_ORIGINS=https://ваш-домен` в `backend/.env`.
 
 ## Демо на GitHub Pages
 
