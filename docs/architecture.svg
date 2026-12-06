@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="960" viewBox="0 0 960 960" role="img" aria-labelledby="title description">
   <title id="title">Архитектура Авиамаршрутов</title>
-  <desc id="description">nginx раздаёт фронтенд и передаёт HTTP и WebSocket в Django. Django отправляет задачи в RabbitMQ. Воркер FastAPI получает задачи, вызывает Django и OpenAI, а ответы передаёт обратно через Redis. Для маршрутов используются база Django, Travelpayouts, Яндекс Расписания, Redis и Celery.</desc>
+  <desc id="description">nginx раздаёт фронтенд и передаёт HTTP и WebSocket в Django. Django отправляет задачи в RabbitMQ. Воркер FastAPI получает задачи, вызывает Django и OpenAI, а ответы передаёт через Redis чата. Redis маршрутов хранит кэш данных Яндекс Расписаний, блокировки авиазапросов и очередь Celery. Цены перелётов из Travelpayouts хранятся в PostgreSQL.</desc>
   <defs>
     <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
       <path d="M0 0 8 4 0 8z" fill="#43536a"/>
@@ -134,6 +134,8 @@
 
   <rect class="node" x="58" y="868" width="216" height="43" rx="9"/>
   <text class="label" x="166" y="895" text-anchor="middle">Django · avia и ground</text>
+  <path class="edge both" d="M166 866V857H355V848"/>
+  <text class="edge-label" x="371" y="865">Кэш Яндекс Расписаний · блокировки avia</text>
   <path class="edge" d="M275 890H704"/>
   <path class="edge" d="M663 890V857H814V848"/>
   <circle cx="663" cy="890" r="3" fill="#43536a"/>
